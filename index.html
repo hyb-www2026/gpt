@@ -221,7 +221,7 @@
   #upgrade.open {
     display: grid; overflow: hidden; justify-content: stretch; align-items: stretch;
     grid-template-columns: minmax(0, 1fr) 252px;
-    grid-template-rows: auto auto minmax(0, 460px) auto;
+    grid-template-rows: auto auto minmax(0, 580px) auto; /* 八个商店按钮+编程台入口一屏装下 */
     grid-template-areas: "title title" "sub sub" "cards shop" "leave leave";
     gap: 8px 14px; align-content: center;
   }
@@ -931,6 +931,61 @@
   .suboptbtn .subprice { color:#7a2e22; white-space:nowrap; font-size:15px; }
   .suboptbtn:disabled { opacity:.45; cursor:not-allowed; }
   #subclose { display:block; margin:12px auto 0; }
+  /* v21：开局四形态 + 攻击链编程台（学 dsh 版编程台/背包/配方，适配我们的四槽+顺序结算） */
+  #formcards { grid-template-columns:repeat(4,minmax(0,1fr)); width:min(1080px,100%); }
+  body.compact-landscape #formcards { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  @media (max-width:640px) { #formcards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  #benchpanel { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:10;
+    width:min(720px,calc(100% - 24px)); max-height:88%; overflow-y:auto; display:none;
+    padding:16px; background:linear-gradient(165deg,#f0e2bc,#e2cd9c); color:#2b1e12;
+    border:2.5px solid #2b1e12; border-radius:20px 5px 22px 6px/6px 22px 5px 20px;
+    box-shadow:5px 7px 0 rgba(0,0,0,.55); touch-action:pan-y; }
+  #benchpanel.open { display:block; }
+  #benchpanel h2 { margin:0 0 4px; text-align:center; font-family:"Ma Shan Zheng","PingFang SC",sans-serif; font-weight:400; font-size:26px; color:#7a2e22; }
+  #benchpanel > p { margin:0 0 12px; text-align:left; font-size:13px; line-height:1.6; color:#5a4630; }
+  #benchslots { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; align-items:stretch; }
+  .benchslot { position:relative; display:flex; flex-direction:column; gap:4px; padding:9px 8px 8px;
+    background:#e9d9ae; border:2px solid #2b1e12; border-radius:14px 4px 15px 5px/5px 15px 4px 14px; text-align:center; }
+  .benchslot.empty { border-style:dashed; background:#e3d3a8; color:#7a6440; }
+  .benchslot .bs-order { font-size:11px; font-weight:900; color:#8e3324; }
+  .benchslot .bs-slot { font-family:"Ma Shan Zheng","PingFang SC",sans-serif; font-size:16px; color:#5a4630; }
+  .benchslot .bs-name { font-size:16px; font-weight:900; line-height:1.25; }
+  .benchslot .bs-desc { font-size:11.5px; line-height:1.45; color:#5a4630; flex:1 1 auto; }
+  .benchslot .bs-btns { display:flex; gap:5px; justify-content:center; flex-wrap:wrap; }
+  .bsbtn { min-height:36px; padding:4px 10px; font-size:13px; font-weight:900; background:#f4e9cb; color:#2b1e12;
+    border:2px solid #2b1e12; border-radius:11px 4px 12px 5px/5px 12px 4px 11px; }
+  .bsbtn:disabled { opacity:.35; cursor:not-allowed; }
+  .bsbtn.takeoff { color:#7a2e22; }
+  #benchbag { margin-top:12px; padding:9px 11px; background:#e3d3a8; border:2px dashed #7a5a1e;
+    border-radius:14px 4px 15px 5px/5px 15px 4px 14px; }
+  #benchbag .bag-label { font-weight:900; font-size:13.5px; color:#5a4630; margin-right:6px; }
+  .bagbtn { min-height:40px; margin:3px 4px 3px 0; padding:5px 12px; font-size:14px; font-weight:900;
+    background:#f4e9cb; color:#2b1e12; border:2px solid #2b1e12; border-radius:12px 4px 13px 5px/5px 13px 4px 12px; }
+  .bagbtn small { display:block; font-size:11px; font-weight:700; color:#7a2e22; }
+  .bench-recipetitle { margin:16px 0 2px; text-align:center; font-family:"Ma Shan Zheng","PingFang SC",sans-serif; font-weight:400; font-size:21px; color:#7a2e22; }
+  #benchpanel .bench-recipesub { margin:0 0 9px; text-align:center; font-size:12.5px; color:#5a4630; }
+  #benchrecipes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+  .recipe { padding:7px 9px; border:2px solid #2b1e12; border-radius:12px 4px 13px 5px/5px 13px 4px 12px;
+    background:#e9d9ae; font-size:12.5px; line-height:1.5; }
+  .recipe .rc-name { font-size:14.5px; font-weight:900; }
+  .recipe .rc-need { color:#5a4630; font-weight:700; }
+  .recipe .rc-desc { color:#5a4630; }
+  .recipe.lit { background:#f6e3ae; border-color:#7a2e22; box-shadow:2px 2px 0 rgba(122,46,34,.45); }
+  .recipe.lit .rc-name { color:#7a2e22; }
+  .recipe.off { opacity:.52; filter:grayscale(.55); }
+  #benchclose { display:block; margin:14px auto 0; }
+  /* 商店变八按钮（加编程台）：按钮压矮、栏内可滚，桌面右栏不溢出 */
+  #shopbtns { gap:5px; }
+  #shopbtns .shopbtn { min-height:44px; padding:5px 9px; font-size:13px; }
+  #shopbtns .shopbtn small { font-size:11px; line-height:1.35; }
+  #shopbar { overflow-y:auto; }
+  body.compact-landscape #benchpanel { padding:11px 14px; }
+  body.compact-landscape #benchpanel h2 { font-size:21px; }
+  body.compact-landscape #benchrecipes { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  @media (max-width:640px) {
+    #benchslots { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    #benchrecipes { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
   #endhighlights { width:min(640px,100%); background:#f0dfae; border:2.5px solid #7a2e22; color:#3a2a16;
     border-radius:16px 5px 18px 6px/6px 18px 5px 16px; padding:10px 16px; margin:4px 0 12px;
     font-size:13.5px; line-height:1.75; text-align:left; box-shadow:2px 3px 0 rgba(0,0,0,.45); }
@@ -1551,7 +1606,7 @@
     <div class="overlay open" id="menu">
       <button class="hbtn" id="menulayoutbtn" type="button">按键布局</button>
       <h1>选身份，再选攻击形态</h1>
-      <p class="sub">横版大地牢，<b>5 波限时战斗</b>：每波先<b>立法</b>（混搭类别触发<b>隐藏条款</b>，颁错可修订废除），<b>越强杀得越多、金币越多</b>；波后三选一强化与<b>攻击链模块</b>（命中贴标记：聚拢/破绽/点燃/冰封，续行/触发消费：弹射/回旋/分裂/引信/雷罚/收割，任意交叉都有联动——聚拢+弹射=磁暴、点燃+雷罚=雷火、冰封+收割=碎冰；还有连击/专注/嗜血等动态 buff）、商店花钱、选地牢、掉<b>奇物</b>。每局随机<b>进化契约</b>，攻略抄不了；甲方还会<b>引用你的法则</b>反打。<b>攻击自动瞄准，但必须按住攻击键</b>。先选难度、身份和模式，再点形态开局。</p>
+      <p class="sub">横版大地牢，<b>5 波限时战斗</b>：每波先<b>立法</b>（混搭类别触发<b>隐藏条款</b>，颁错可修订废除），<b>越强杀得越多、金币越多</b>；波后三选一强化与<b>攻击链模块</b>（命中贴标记：聚拢/破绽/点燃/冰封，续行/触发消费：弹射/回旋/分裂/引信/雷罚/收割，任意交叉都有联动——聚拢+弹射=磁暴、点燃+雷罚=雷火、冰封+收割=碎冰；波间开<b>编程台</b>拆装模块、调结算顺序，配方图鉴 24 种联动全列出；还有连击/专注/嗜血等动态 buff）、商店花钱、选地牢、掉<b>奇物</b>。每局随机<b>进化契约</b>，攻略抄不了；甲方还会<b>引用你的法则</b>反打。<b>攻击自动瞄准，但必须按住攻击键</b>。先选难度、身份和模式，再点形态开局。</p>
       <div id="metaline"></div>
       <div class="pickrow">
         <span class="picklabel">难度</span>
@@ -1577,7 +1632,7 @@
         </div>
       </div>
       <div class="cards" id="formcards"></div>
-      <div class="keys">移动 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向键 / 虚拟摇杆　·　攻击 按住 <kbd>空格</kbd> / <kbd>J</kbd> / 鼠标 / 红色按钮</div>
+      <div class="keys">移动 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向键 / 虚拟摇杆　·　攻击 按住 <kbd>空格</kbd> / <kbd>J</kbd> / 鼠标 / 红色按钮（蓄力重炮：按住蓄力、松开发射，蓄力时移速降低）</div>
     </div>
 
     <div class="overlay" id="upgrade">
@@ -1598,6 +1653,7 @@
           <button class="shopbtn" id="sellbtn" type="button"></button>
           <button class="shopbtn" id="lawbtn" type="button"></button>
           <button class="shopbtn" id="subbtn" type="button"></button>
+          <button class="shopbtn" id="benchbtn" type="button"></button>
         </div>
       </div>
       <div id="sellpanel" role="dialog" aria-label="回收强化">
@@ -1611,6 +1667,16 @@
         <p>买一把另一种形态当副武器（上限 1 把）：伤害为辅，但共享全部全局强化，数量、飞行速度、爆炸、元素等通用翻译同样作用。按住攻击键时它才开火，松手就停。</p>
         <div id="sublist"></div>
         <button class="bigbtn ghost" id="subclose" type="button">先不买，回去</button>
+      </div>
+      <div id="benchpanel" role="dialog" aria-label="攻击链编程台">
+        <h2>攻击链编程台</h2>
+        <p>四槽从左到右就是<b>结算顺序</b>：形态先打伤害，之后三槽按你排的顺序依次结算。<b>命中槽在前</b>=这一发贴的标记这一发就被消费（同发联动）；<b>消费槽在前</b>=先吃上一发留下的标记，这一发新贴的标记留给下一发；<b>触发在续行前</b>=先引爆/落雷再弹射，反过来先弹射铺开再引爆。点槽位下方的 ◀ ▶ 调序，拆下的模块进背包不丢失，点背包模块装回（同槽已有模块会被换进背包）。</p>
+        <div id="benchslots"></div>
+        <div id="benchbag"></div>
+        <h3 class="bench-recipetitle">配方图鉴 · 24 种联动</h3>
+        <p class="bench-recipesub">标记模块 + 消费模块同时装上即点亮；灰显的是还没凑齐的，写明缺哪件、在不在背包里。</p>
+        <div id="benchrecipes"></div>
+        <button class="bigbtn ghost" id="benchclose" type="button">关掉编程台，回去</button>
       </div>
       <div id="leavewrap" style="display:none; margin-top:14px;">
         <button class="bigbtn" id="leavebtn" type="button">离开商店，继续前进</button>
@@ -1839,7 +1905,9 @@ var FORMS = {
   melee: { id: "melee", name: "近战剑气", icon: "剑", dmg: 26, interval: 0.48, projSpeed: 560, projLife: 0.46, projR: 27, basePierce: 1,
     desc: "挥出宽幅剑气，伤害高、自带穿透。数量+1 多一道剑气，弹跳变成飞刃跳斩，近战也能选数量！" },
   orbit: { id: "orbit", name: "环绕飞刃", icon: "刃", dmg: 24, interval: 0.34, projSpeed: 0, projLife: 0, projR: 15, basePierce: 0,
-    desc: "飞刃绕身旋转，按住攻击才高速旋转伤人。数量+1 多一把刃，爆炸让每把刃都成移动雷区。" }
+    desc: "飞刃绕身旋转，按住攻击才高速旋转伤人。数量+1 多一把刃，爆炸让每把刃都成移动雷区。" },
+  charge: { id: "charge", name: "蓄力重炮", icon: "炮", dmg: 30, interval: 0.5, projSpeed: 640, projLife: 1.3, projR: 12, basePierce: 2,
+    desc: "按住攻击蓄力（蓄力时移速大降），松开或蓄满发射大伤害穿透炮弹；蓄满的一炮还会爆裂。数量+1 多一门并联炮管，攻速让蓄力更快，全部强化与攻击链模块照常适配。" }
 };
 
 /* v10 角色身份：借「角色改打法」，但适配我们的立法/经济/参与感——
@@ -1857,147 +1925,147 @@ function roleCfg() { return ROLES[roleId] || ROLES.intern; }
 var UPGRADES = [
   { id: "count", name: "数量 +1", icon: "数", meme: false, max: 6,
     desc: "攻击数量永久 +1。简单粗暴，叠满就是弹幕本幕。",
-    trans: { ranged: "多一发子弹", melee: "多一道剑气", orbit: "多一把环绕飞刃" } },
+    trans: { ranged: "多一发子弹", melee: "多一道剑气", orbit: "多一把环绕飞刃", charge: "多一门并联炮管，蓄力同发多一发重炮弹" } },
   { id: "explosion", name: "爆炸", icon: "爆", meme: false, max: 5,
     desc: "命中时产生爆炸，对周围敌人造成范围伤害。叠得越多炸得越圆。",
-    trans: { ranged: "子弹命中爆炸", melee: "斩击落点冲击波", orbit: "飞刃命中爆炸，移动雷区" } },
+    trans: { ranged: "子弹命中爆炸", melee: "斩击落点冲击波", orbit: "飞刃命中爆炸，移动雷区", charge: "重炮弹命中爆炸，满蓄爆裂再叠一层" } },
   { id: "bounce", name: "弹跳", icon: "跳", meme: false, max: 4,
     desc: "命中后自动弹向附近另一个敌人，每弹一次伤害叠加 +22%，越弹越疼。怪堆里自己传导，传到最后一下最狠。",
-    trans: { ranged: "子弹在怪堆里弹跳", melee: "飞刃跳斩下一个", orbit: "飞刃命中后电弧跳向邻居" } },
+    trans: { ranged: "子弹在怪堆里弹跳", melee: "飞刃跳斩下一个", orbit: "飞刃命中后电弧跳向邻居", charge: "重炮弹命中后弹向邻居，越弹越疼" } },
   { id: "pierce", name: "穿透 +1", icon: "穿", meme: false, max: 4,
     desc: "攻击可以多穿过一个敌人。排成一列的怪最怕这个。",
-    trans: { ranged: "子弹穿怪而过", melee: "剑气穿透更深", orbit: "飞刃切割更利落，伤害 +15%" } },
+    trans: { ranged: "子弹穿怪而过", melee: "剑气穿透更深", orbit: "飞刃切割更利落，伤害 +15%", charge: "重炮弹穿透更深，一炮串一排" } },
   { id: "homing", name: "追踪", icon: "追", meme: false, max: 3,
     desc: "攻击自动拐弯追敌人。瞄准本来就是自动的，现在连走位都帮你预判。",
-    trans: { ranged: "子弹拐弯追踪", melee: "剑气自动修正方向", orbit: "飞刃半径变大，追着怪转" } },
+    trans: { ranged: "子弹拐弯追踪", melee: "剑气自动修正方向", orbit: "飞刃半径变大，追着怪转", charge: "重炮弹拐弯追踪，蓄力不用怕打空" } },
   { id: "haste", name: "攻击速度 +18%", icon: "速", meme: false, max: 6,
     desc: "出手频率提升：攻击间隔缩短。管的是「打得多勤」，和飞行速度是两个独立属性，可以一起叠。",
-    trans: { ranged: "开火更勤", melee: "挥剑更勤", orbit: "判定刷新更勤" } },
+    trans: { ranged: "开火更勤", melee: "挥剑更勤", orbit: "判定刷新更勤", charge: "蓄力更快、发射后摇更短" } },
   { id: "flyspeed", name: "飞行速度 +22%", icon: "飞", meme: false, max: 6,
     desc: "攻击飞得更快、打得更远。管的是「飞得多快」，不改变出手频率——环绕形态收益翻倍：转速和判定频率一起涨，转得越快打得越密。",
-    trans: { ranged: "弹速和射程提升", melee: "剑气飞得更快更远", orbit: "飞刃转速 + 判定频率双涨，收益翻倍" } },
+    trans: { ranged: "弹速和射程提升", melee: "剑气飞得更快更远", orbit: "飞刃转速 + 判定频率双涨，收益翻倍", charge: "炮弹飞得更快更远，满蓄更难躲" } },
   { id: "crit", name: "暴击率 +15%", icon: "暴", meme: false, max: 5,
     desc: "暴击造成双倍伤害，数字又大又黄，看着就爽。",
-    trans: { ranged: "子弹暴击", melee: "剑气暴击", orbit: "飞刃暴击" } },
+    trans: { ranged: "子弹暴击", melee: "剑气暴击", orbit: "飞刃暴击", charge: "重炮弹暴击，黄字大得吓人" } },
   { id: "lifesteal", name: "吸血", icon: "血", meme: false, max: 4,
     desc: "造成伤害的 4% 转化为生命回复。打得越狠，活得越久。",
-    trans: { ranged: "子弹吸血", melee: "剑气吸血", orbit: "飞刃吸血" } },
+    trans: { ranged: "子弹吸血", melee: "剑气吸血", orbit: "飞刃吸血", charge: "重炮弹吸血，一炮回一大口" } },
   { id: "split", name: "分裂", icon: "分", meme: false, max: 3,
     desc: "攻击命中后分裂成两片小碎片继续飞，碎片伤害减半。叠得越多，碎得越细。",
-    trans: { ranged: "子弹命中分裂成两片", melee: "剑气碎成两道小剑气", orbit: "飞刃命中甩出两片碎刃" } },
+    trans: { ranged: "子弹命中分裂成两片", melee: "剑气碎成两道小剑气", orbit: "飞刃命中甩出两片碎刃", charge: "重炮弹命中分裂成两片小炮弹" } },
   { id: "guide", name: "追踪芯片", icon: "导", meme: false, max: 3,
     desc: "强力制导：攻击拐弯更狠，绕墙追怪。装上它，子弹比你还认路。",
-    trans: { ranged: "子弹大角度拐弯追踪", melee: "剑气自动锁头修正", orbit: "飞刃半径再变大" } },
+    trans: { ranged: "子弹大角度拐弯追踪", melee: "剑气自动锁头修正", orbit: "飞刃半径再变大", charge: "重炮弹大角度制导，绕墙追怪" } },
   { id: "crit2", name: "暴击率 +12%", icon: "击", meme: false, max: 5,
     desc: "暴击率再 +12%，和已有的暴击强化叠加。数字黄起来就停不下来。",
-    trans: { ranged: "子弹更爱暴击", melee: "剑气更爱暴击", orbit: "飞刃更爱暴击" } },
+    trans: { ranged: "子弹更爱暴击", melee: "剑气更爱暴击", orbit: "飞刃更爱暴击", charge: "重炮弹更爱暴击，满蓄暴击直接清场" } },
   { id: "killheal", name: "击杀回血", icon: "愈", meme: false, max: 4,
     desc: "击杀敌人时有概率回 3 点血，叠得越多概率越高。怪就是移动血包。",
-    trans: { ranged: "打死怪概率回血", melee: "砍死怪概率回血", orbit: "转死怪概率回血" } },
+    trans: { ranged: "打死怪概率回血", melee: "砍死怪概率回血", orbit: "转死怪概率回血", charge: "重炮轰死怪概率回血" } },
   { id: "movespeed", name: "移速 +10%", icon: "跑", meme: false, max: 5,
     desc: "移动速度 +10%。走位就是最好的防御，跑得快就是能打。",
-    trans: { ranged: "边跑边射", melee: "贴脸更快", orbit: "带着飞刃跑圈" } },
+    trans: { ranged: "边跑边射", melee: "贴脸更快", orbit: "带着飞刃跑圈", charge: "蓄力时挪得快一点，边蓄边走位" } },
   { id: "bigsize", name: "体型 +", icon: "大", meme: false, max: 4,
     desc: "攻击体型变大 25%：判定范围更大，更容易蹭到怪。大就是正义。",
-    trans: { ranged: "子弹变大颗", melee: "剑气变宽", orbit: "飞刃变大片" } },
+    trans: { ranged: "子弹变大颗", melee: "剑气变宽", orbit: "飞刃变大片", charge: "炮弹变大颗，判定范围更夸张" } },
 
   { id: "elemfire", name: "点火", icon: "火", meme: false, max: 4, elem: "fire",
     desc: "攻击附带火元素：命中点燃敌人，持续燃烧掉血。叠得越多烧得越旺。碰上冰就是融化爆发，碰上雷就是超载爆炸。",
-    trans: { ranged: "子弹带火，命中点燃", melee: "剑气带火，砍出火痕", orbit: "飞刃带火，转成火圈" } },
+    trans: { ranged: "子弹带火，命中点燃", melee: "剑气带火，砍出火痕", orbit: "飞刃带火，转成火圈", charge: "炮弹带火，命中点燃，满蓄像燃烧弹" } },
   { id: "elemice", name: "冰镇", icon: "冰", meme: false, max: 4, elem: "ice",
     desc: "攻击附带冰元素：命中叠寒意减速，叠满 3 层直接冻结。碰上火是融化，碰上雷是超导碎冰。",
-    trans: { ranged: "子弹冰镇，越打越慢", melee: "剑气带霜，冻住贴脸怪", orbit: "飞刃带冰，圈内全是冰雕" } },
+    trans: { ranged: "子弹冰镇，越打越慢", melee: "剑气带霜，冻住贴脸怪", orbit: "飞刃带冰，圈内全是冰雕", charge: "炮弹冰镇，越打越慢，三发冻住" } },
   { id: "elemvolt", name: "带电", icon: "雷", meme: false, max: 4, elem: "volt",
     desc: "攻击附带雷元素：命中概率触发连锁闪电，跳向附近敌人。碰上火是超载击飞，碰上冰是超导碎冰。",
-    trans: { ranged: "子弹带电，命中跳电", melee: "剑气带电，砍一串", orbit: "飞刃带电，电弧乱窜" } },
+    trans: { ranged: "子弹带电，命中跳电", melee: "剑气带电，砍一串", orbit: "飞刃带电，电弧乱窜", charge: "炮弹带电，命中跳电，满蓄像雷暴" } },
 
   { id: "loading", name: "加载中转圈圈", icon: "加", meme: true, max: 4,
     desc: "一个加载图标绕着你转，靠近的敌人被迫一起加载，移速大幅降低。99% 了，马上就好（并不）。",
-    trans: { ranged: "敌人被加载拖慢，方便风筝", melee: "敌人加载中，贴脸随便砍", orbit: "双圈同转，怪进圈就卡" } },
+    trans: { ranged: "敌人被加载拖慢，方便风筝", melee: "敌人加载中，贴脸随便砍", orbit: "双圈同转，怪进圈就卡", charge: "敌人被加载拖慢，正好给你蓄力时间" } },
   { id: "danmaku", name: "弹幕护体", icon: "幕", meme: true, max: 4,
     desc: "攻击时附带文字弹幕（666 / 前方高能），命中给敌人叠「破防」层数；弹幕文字还会环绕护体，周期生成护盾挡下敌方弹幕。",
-    trans: { ranged: "子弹 + 弹幕双发", melee: "剑气里夹着弹幕", orbit: "转圈还飘弹幕" } },
+    trans: { ranged: "子弹 + 弹幕双发", melee: "剑气里夹着弹幕", orbit: "转圈还飘弹幕", charge: "重炮 + 弹幕双发，蓄力时也不冷场" } },
   { id: "banana", name: "香蕉皮", icon: "蕉", meme: true, max: 4,
     desc: "周期性在身后丢香蕉皮，踩到的敌人滑倒眩晕、飞出撞队友一起掉血。物理引擎看了都沉默。",
-    trans: { ranged: "边打边丢皮", melee: "近身防贴脸神器", orbit: "圈外再铺一层皮" } },
+    trans: { ranged: "边打边丢皮", melee: "近身防贴脸神器", orbit: "圈外再铺一层皮", charge: "边蓄力边丢皮，防贴脸打断" } },
   { id: "notfound", name: "404 子弹", icon: "404", meme: true, max: 4,
     desc: "攻击有概率变成 404：原地消失，直接出现在敌人身后，必定暴击。查无此弹，伤害照付。",
-    trans: { ranged: "子弹 404 到敌人身后", melee: "剑气 404 背刺", orbit: "飞刃 404 暴击一击" } },
+    trans: { ranged: "子弹 404 到敌人身后", melee: "剑气 404 背刺", orbit: "飞刃 404 暴击一击", charge: "炮弹 404 到敌人身后，满蓄背刺暴击" } },
   { id: "hotpot", name: "旋转火锅", icon: "锅", meme: true, max: 3,
     desc: "一口红油火锅绕着你转，按住攻击时沸腾，持续烫伤靠近的敌人。毛肚七上八下，怪也一样。",
-    trans: { ranged: "火锅护体，子弹输出", melee: "剑气 + 火锅双近战", orbit: "飞刃火锅一起转，场面失控" } },
+    trans: { ranged: "火锅护体，子弹输出", melee: "剑气 + 火锅双近战", orbit: "飞刃火锅一起转，场面失控", charge: "火锅护体，重炮蓄力更安心" } },
   { id: "keyboard", name: "键盘侠", icon: "键", meme: true, max: 4,
     desc: "攻击时连发一串文字弹（喷 / 典 / 急），扇形散射。现实里唯唯诺诺，地牢里重拳出击。",
-    trans: { ranged: "子弹 + 键盘连发", melee: "剑气里全是字", orbit: "转着圈喷人" } },
+    trans: { ranged: "子弹 + 键盘连发", melee: "剑气里全是字", orbit: "转着圈喷人", charge: "重炮 + 键盘连发，蓄力间隙也不停火" } },
   { id: "koi", name: "锦鲤", icon: "鲤", meme: true, max: 3,
     desc: "转发这条锦鲤：击杀时概率掉双倍金币，商店刷新小概率免费。运气也是构筑的一部分。",
-    trans: { ranged: "打死怪概率双倍金币", melee: "砍死怪概率双倍金币", orbit: "转死怪概率双倍金币" } },
+    trans: { ranged: "打死怪概率双倍金币", melee: "砍死怪概率双倍金币", orbit: "转死怪概率双倍金币", charge: "轰死怪概率双倍金币" } },
   { id: "catpaw", name: "猫猫拳", icon: "猫", meme: true, max: 4,
     desc: "一只猫爪潜伏在你身边，周期性自动对近身敌人连打三拳。伤害不高，侮辱性极强，怪被打得一愣一愣。",
-    trans: { ranged: "远程输出，猫爪防贴脸", melee: "剑气 + 猫拳双近战", orbit: "飞刃圈里再加猫拳" } },
+    trans: { ranged: "远程输出，猫爪防贴脸", melee: "剑气 + 猫拳双近战", orbit: "飞刃圈里再加猫拳", charge: "远程重炮输出，猫爪防贴脸" } },
 
   /* 任务强化（海克斯式）：选了不立刻变强，完成条件才成长，进度在构筑栏可见 */
   { id: "qworker", name: "打工人之魂", icon: "魂", meme: true, max: 1, kind: "quest", rarity: "gold",
     quest: { goal: 100, unit: "击杀", label: "再击杀 100 只怪" },
     desc: "任务：选下后再击杀 100 只怪，攻速永久 +30%。现在不强，肝完才强——打工人的魂，越打越燃。",
-    trans: { ranged: "肝满后开火快三成", melee: "肝满后挥剑快三成", orbit: "肝满后飞刃判定快三成" } },
+    trans: { ranged: "肝满后开火快三成", melee: "肝满后挥剑快三成", orbit: "肝满后飞刃判定快三成", charge: "肝满后蓄力快三成" } },
   { id: "qfinance", name: "理财产品", icon: "理", meme: true, max: 1, kind: "quest", rarity: "gold",
     quest: { goal: 200, unit: "金币", label: "累计获得 200 金币" },
     desc: "任务：选下后累计获得 200 金币（花掉也不掉进度），之后金币掉落 +50%。钱生钱，怪生钱。",
-    trans: { ranged: "攒够后子弹打钱更猛", melee: "攒够后剑气劈出金币", orbit: "攒够后飞刃转出金币" } },
+    trans: { ranged: "攒够后子弹打钱更猛", melee: "攒够后剑气劈出金币", orbit: "攒够后飞刃转出金币", charge: "攒够后重炮打钱更猛" } },
   { id: "qgym", name: "健身卡", icon: "健", meme: true, max: 1, kind: "quest", rarity: "silver",
     quest: { goal: 12000, unit: "米", label: "累计移动 12000 距离" },
     desc: "任务：选下后累计移动 12000 距离（约绕场跑两圈半），移速 +15%、生命上限 +20 并回满这 20 点。办卡一时爽，跑完火葬场变健身房。",
-    trans: { ranged: "跑满后风筝更滑溜", melee: "跑满后贴脸更快更肉", orbit: "跑满后带着飞刃跑圈" } },
+    trans: { ranged: "跑满后风筝更滑溜", melee: "跑满后贴脸更快更肉", orbit: "跑满后带着飞刃跑圈", charge: "跑满后蓄力走位更滑溜更肉" } },
   { id: "qnight", name: "熬夜冠军", icon: "夜", meme: true, max: 1, kind: "quest", rarity: "prismatic",
     quest: { goal: 60, unit: "秒", label: "血量低于 30% 累计存活 60 秒" },
     desc: "任务：在血量低于 30% 的状态下累计存活 60 秒，吸血效果翻倍（还没有吸血则直接获得 2%）。残血不回头，冠军就是你。",
-    trans: { ranged: "残血子弹吸血翻倍", melee: "残血剑气吸血翻倍", orbit: "残血飞刃吸血翻倍" } },
+    trans: { ranged: "残血子弹吸血翻倍", melee: "残血剑气吸血翻倍", orbit: "残血飞刃吸血翻倍", charge: "残血重炮吸血翻倍" } },
 
   /* 代价型强化：强，但负面写明 */
   { id: "glass", name: "玻璃大炮", icon: "玻", meme: false, max: 2, kind: "cost", rarity: "gold",
     cost: "生命上限 -30",
     desc: "伤害 +60%，但生命上限 -30。输出拉满，身板是玻璃的——一碰就碎，碎之前先把怪清了。",
-    trans: { ranged: "子弹伤害 +60%，血上限 -30", melee: "剑气伤害 +60%，血上限 -30", orbit: "飞刃伤害 +60%，血上限 -30" } },
+    trans: { ranged: "子弹伤害 +60%，血上限 -30", melee: "剑气伤害 +60%，血上限 -30", orbit: "飞刃伤害 +60%，血上限 -30", charge: "重炮伤害 +60%，血上限 -30，满蓄一炮入魂" } },
   { id: "adrenaline", name: "肾上腺素", icon: "肾", meme: false, max: 2, kind: "cost", rarity: "silver",
     cost: "受伤 +25%",
     desc: "攻速 +40%，但受到的伤害 +25%。手速起飞，挨打也更疼，走位别失误。",
-    trans: { ranged: "开火快四成，挨打疼四分之一", melee: "挥剑快四成，贴脸更危险", orbit: "判定快四成，圈里更危险" } },
+    trans: { ranged: "开火快四成，挨打疼四分之一", melee: "挥剑快四成，贴脸更危险", orbit: "判定快四成，圈里更危险", charge: "蓄力快四成，挨打疼四分之一" } },
   { id: "greed", name: "贪婪", icon: "贪", meme: true, max: 2, kind: "cost", rarity: "gold",
     cost: "商店价格 +30%",
     desc: "金币掉落 +80%，但商店所有价格 +30%。怪的钱包薅光，老板的钱包也薅你。",
-    trans: { ranged: "打钱快，买东西贵", melee: "砍钱快，买东西贵", orbit: "转钱快，买东西贵" } },
+    trans: { ranged: "打钱快，买东西贵", melee: "砍钱快，买东西贵", orbit: "转钱快，买东西贵", charge: "打钱快，买东西贵" } },
   { id: "giant", name: "巨人症", icon: "巨", meme: true, max: 1, kind: "cost", rarity: "prismatic",
     cost: "移速 -15%，体型变大更易挨打",
     desc: "体型大增：伤害 +35%、攻击范围 +30%，但移速 -15% 且身体变大更容易被怪碰到。大就是正义，慢也是真的慢。",
-    trans: { ranged: "大颗子弹大伤害，跑得慢", melee: "巨宽剑气，跑得慢", orbit: "巨片飞刃，跑得慢" } },
+    trans: { ranged: "大颗子弹大伤害，跑得慢", melee: "巨宽剑气，跑得慢", orbit: "巨片飞刃，跑得慢", charge: "巨型炮弹大伤害，跑得慢" } },
 
   /* v20 buff 大扩充 */
   { id: "combo", name: "连击层数", icon: "连", meme: true, max: 3, rarity: "gold",
     desc: "命中不断叠连击层数（上限 20 层），每层伤害 +1.2%（叠卡每层更值钱）；2.5 秒没命中层数清零。手感型构筑：越打越顺，停手就断。",
-    trans: { ranged: "子弹连中叠层，伤害滚雪球", melee: "剑气连中叠层，越砍越疼", orbit: "飞刃转圈连中，层数涨得飞快" } },
+    trans: { ranged: "子弹连中叠层，伤害滚雪球", melee: "剑气连中叠层，越砍越疼", orbit: "飞刃转圈连中，层数涨得飞快", charge: "重炮连中叠层，满蓄一炮层数拉满" } },
   { id: "backwater", name: "背水一战", icon: "背", meme: false, max: 2, kind: "cost", rarity: "gold",
     cost: "生命上限 -10",
     desc: "血量低于 35% 时伤害 +35%（可叠加），但生命上限 -10。残血不退，输出翻倍——甲方看了都怕这种不要命的。",
-    trans: { ranged: "残血子弹伤害大涨", melee: "残血贴脸剑气爆发", orbit: "残血飞刃转成绞肉机" } },
+    trans: { ranged: "残血子弹伤害大涨", melee: "残血贴脸剑气爆发", orbit: "残血飞刃转成绞肉机", charge: "残血满蓄重炮伤害大涨" } },
   { id: "luckycoin", name: "幸运币", icon: "幸", meme: true, max: 3, rarity: "gold",
     desc: "金币掉落 +18%、暴击率 +4%。硬币两面都是字面，转发这条幸运币，今晚欧气满满。",
-    trans: { ranged: "子弹打钱又暴击", melee: "剑气劈出金币和黄字", orbit: "飞刃转出金币雨" } },
+    trans: { ranged: "子弹打钱又暴击", melee: "剑气劈出金币和黄字", orbit: "飞刃转出金币雨", charge: "重炮打钱又暴击" } },
   { id: "thorns", name: "荆棘甲", icon: "荆", meme: false, max: 3, rarity: "gold",
     desc: "受到伤害 -8%，且挨打时向周围爆出荆棘反击（每 0.8 秒最多一次，层数越高扎得越疼）。怪贴脸打你，自己先掉血。",
-    trans: { ranged: "远程输出，近身有荆棘护体", melee: "贴脸互砍，对面先被扎", orbit: "飞刃圈里再加一层荆棘" } },
+    trans: { ranged: "远程输出，近身有荆棘护体", melee: "贴脸互砍，对面先被扎", orbit: "飞刃圈里再加一层荆棘", charge: "蓄力站桩有荆棘护体" } },
   { id: "swiftstep", name: "疾风步", icon: "疾", meme: false, max: 3,
     desc: "移动速度 +8%；移动中攻速 +10%（叠卡更明显）。边跑边打，风一样的打工人，走位和输出一起拉满。",
-    trans: { ranged: "边跑边射，射得更快", melee: "跑动中挥剑更勤", orbit: "带着飞刃跑圈，判定更密" } },
+    trans: { ranged: "边跑边射，射得更快", melee: "跑动中挥剑更勤", orbit: "带着飞刃跑圈，判定更密", charge: "边跑边蓄，蓄得更快" } },
   { id: "focus", name: "专注", icon: "注", meme: false, max: 3, rarity: "gold",
     desc: "站立不动积攒专注（每 0.5 秒一层，上限 6 层），每层伤害 +3%、暴击率 +2%（叠卡每层更值钱）；移动会快速掉层。站桩流的冥想时刻。",
-    trans: { ranged: "站桩狙击，越站越准越疼", melee: "原地蓄势，剑气爆发", orbit: "站中心转飞刃，专注拉满" } },
+    trans: { ranged: "站桩狙击，越站越准越疼", melee: "原地蓄势，剑气爆发", orbit: "站中心转飞刃，专注拉满", charge: "站桩蓄力，专注和蓄力一起拉满" } },
   { id: "bloodthirst", name: "嗜血", icon: "嗜", meme: true, max: 3, rarity: "gold",
     desc: "击杀叠嗜血层数（上限 15 层），每层攻速 +1.5%；3 秒没击杀开始掉层；每累计击杀 12 只回 4 血。杀红了眼，手速自己起飞。",
-    trans: { ranged: "越杀开火越快", melee: "越砍挥剑越快", orbit: "越转判定越密" } },
+    trans: { ranged: "越杀开火越快", melee: "越砍挥剑越快", orbit: "越转判定越密", charge: "越杀蓄力越快" } },
   { id: "artisan", name: "工匠之心", icon: "匠", meme: true, max: 2, rarity: "prismatic",
     desc: "商店价格 -12%；每次获得强化（买的、选的、模块都算）永久伤害 +1.5%，上限 +30%。慢慢打磨你的武器，构筑越完整，匠心越滚烫。",
-    trans: { ranged: "手炮越打磨越强", melee: "长剑越打磨越利", orbit: "飞刃越打磨越锋利" } }
+    trans: { ranged: "手炮越打磨越强", melee: "长剑越打磨越利", orbit: "飞刃越打磨越锋利", charge: "重炮越打磨越强" } }
 ];
 /* ================= v12 可编程攻击链 =================
    玩家用模块"编程"攻击方式，而不是堆数值。武器 4 个槽：
@@ -2011,47 +2079,49 @@ var CHAIN_MODS = [
   { id: "mod_gather", kind: "module", slot: "hit", role: "标记", name: "聚拢", icon: "聚",
     meme: false, max: 1, rarity: "gold",
     desc: "命中槽·标记：命中给敌人贴「聚拢」2.5 秒，被贴的怪向最近的其它聚拢怪靠拢并减速 20%（全场最多 4 个）。只装它怪会聚团，但清不掉——等一个消费者来收割。",
-    trans: { ranged: "子弹命中贴聚拢，怪自己挤成一团", melee: "剑气命中贴聚拢，怪挤成一团等你砍", orbit: "飞刃命中贴聚拢，圈外怪往圈里挤" } },
+    trans: { ranged: "子弹命中贴聚拢，怪自己挤成一团", melee: "剑气命中贴聚拢，怪挤成一团等你砍", orbit: "飞刃命中贴聚拢，圈外怪往圈里挤", charge: "重炮命中贴聚拢，怪挤成一团等你满蓄一炮" } },
   { id: "mod_weak", kind: "module", slot: "hit", role: "标记", name: "破绽", icon: "绽",
     meme: false, max: 1, rarity: "gold",
     desc: "命中槽·标记：命中给敌人贴「破绽」3 秒，目标受到的所有伤害 +25%。标记本身不爆炸——配上引信，同一发就能引爆。",
-    trans: { ranged: "子弹命中贴破绽，后续伤害全 +25%", melee: "剑气命中贴破绽，贴脸越砍越疼", orbit: "飞刃命中贴破绽，圈内怪全变脆" } },
+    trans: { ranged: "子弹命中贴破绽，后续伤害全 +25%", melee: "剑气命中贴破绽，贴脸越砍越疼", orbit: "飞刃命中贴破绽，圈内怪全变脆", charge: "重炮命中贴破绽，后续伤害全 +25%" } },
   { id: "mod_ricochet", kind: "module", slot: "cont", role: "消费", name: "弹射", icon: "弹",
     meme: false, max: 1, rarity: "gold",
     desc: "续行槽·消费：命中后弹向 260 范围内最近的其它敌人，每发最多弹 2 次、0.55 倍伤害。若目标带「聚拢」则消耗它：范围翻倍、次数 +1、伤害 0.7 倍——联动名「磁暴」。",
-    trans: { ranged: "子弹命中后在怪堆里弹射", melee: "剑气命中后弹向邻居", orbit: "飞刃命中后电弧弹向邻居" } },
+    trans: { ranged: "子弹命中后在怪堆里弹射", melee: "剑气命中后弹向邻居", orbit: "飞刃命中后电弧弹向邻居", charge: "重炮命中后在怪堆里弹射" } },
   { id: "mod_fuse", kind: "module", slot: "trig", role: "消费", name: "引信", icon: "引",
     meme: false, max: 1, rarity: "gold",
     desc: "触发槽·消费：命中带「破绽」的敌人立刻爆炸（伤害 = 本次 ×0.8 + 8），消耗破绽，同敌人 0.6 秒冷却。没有破绽标记时它什么都不做——联动名「瘟疫引信」。",
-    trans: { ranged: "子弹命中破绽怪当场引爆", melee: "剑气命中破绽怪当场引爆", orbit: "飞刃命中破绽怪当场引爆" } },
+    trans: { ranged: "子弹命中破绽怪当场引爆", melee: "剑气命中破绽怪当场引爆", orbit: "飞刃命中破绽怪当场引爆", charge: "重炮命中破绽怪当场引爆" } },
 
   /* v20 攻击链扩充 */
   { id: "mod_ignite", kind: "module", slot: "hit", role: "标记", name: "点燃", icon: "燃",
     meme: false, max: 1, rarity: "gold",
     desc: "命中槽·标记：命中贴「点燃」3 秒，持续燃烧掉血（伤害随本次命中走）。配雷罚是「雷火」，配引信是「燃爆引信」，配分裂是火花四溅。",
-    trans: { ranged: "子弹命中点燃，怪边跑边烧", melee: "剑气命中点燃，砍出火痕", orbit: "飞刃命中点燃，圈内全是火" } },
+    trans: { ranged: "子弹命中点燃，怪边跑边烧", melee: "剑气命中点燃，砍出火痕", orbit: "飞刃命中点燃，圈内全是火", charge: "重炮命中点燃，怪边跑边烧" } },
   { id: "mod_frost", kind: "module", slot: "hit", role: "标记", name: "冰封", icon: "封",
     meme: false, max: 1, rarity: "gold",
     desc: "命中槽·标记：命中叠 1 层寒意减速，叠满 3 层直接冻结。配收割是「碎冰」大爆，配雷罚是冰雷齐下，配回旋是寒冰回旋。",
-    trans: { ranged: "子弹越打越慢，三发冻住", melee: "剑气带霜，贴脸怪冻成雕像", orbit: "飞刃转圈叠寒意，圈内冰雕展" } },
+    trans: { ranged: "子弹越打越慢，三发冻住", melee: "剑气带霜，贴脸怪冻成雕像", orbit: "飞刃转圈叠寒意，圈内冰雕展", charge: "重炮越打越慢，三发冻住" } },
   { id: "mod_boomerang", kind: "module", slot: "cont", role: "消费", name: "穿透回旋", icon: "旋",
     meme: false, max: 1, rarity: "gold",
     desc: "续行槽·消费：命中后甩出一把回旋刃，穿透飞出再飞回你手里，去程回程各结算一次（0.65 倍伤害，穿透全部敌人）。配点燃是「风火轮」，配冰封是「寒冰回旋」。",
-    trans: { ranged: "子弹命中甩出回旋刃，来回穿怪", melee: "剑气命中甩出回旋刃，补刀一整排", orbit: "飞刃命中甩出回旋刃，双圈切割" } },
+    trans: { ranged: "子弹命中甩出回旋刃，来回穿怪", melee: "剑气命中甩出回旋刃，补刀一整排", orbit: "飞刃命中甩出回旋刃，双圈切割", charge: "重炮命中甩出回旋刃，来回穿怪" } },
   { id: "mod_splitshot", kind: "module", slot: "cont", role: "消费", name: "分裂", icon: "裂",
     meme: false, max: 1, rarity: "gold",
     desc: "续行槽·消费：命中后分裂出 2 个小弹向两侧飞（0.42 倍伤害）。配聚拢是「磁暴PLUS」，配点燃火花四溅，配冰封冰屑纷飞。",
-    trans: { ranged: "子弹命中一分为三", melee: "剑气命中碎成三道", orbit: "飞刃命中甩出两片小刃" } },
+    trans: { ranged: "子弹命中一分为三", melee: "剑气命中碎成三道", orbit: "飞刃命中甩出两片小刃", charge: "重炮命中一分为三" } },
   { id: "mod_thunder", kind: "module", slot: "trig", role: "消费", name: "雷罚", icon: "罚",
     meme: false, max: 1, rarity: "gold",
     desc: "触发槽·消费：命中带任意标记（聚拢/破绽/点燃/冰封）的敌人，消耗标记落雷劈它（伤害 = 本次 ×0.9 + 10），并电弧跳向附近 2 只。点燃+雷罚=「雷火」。",
-    trans: { ranged: "子弹命中标记怪，天雷当场劈下", melee: "剑气命中标记怪，雷从天降", orbit: "飞刃命中标记怪，圈内落雷" } },
+    trans: { ranged: "子弹命中标记怪，天雷当场劈下", melee: "剑气命中标记怪，雷从天降", orbit: "飞刃命中标记怪，圈内落雷", charge: "重炮命中标记怪，天雷当场劈下" } },
   { id: "mod_reap", kind: "module", slot: "trig", role: "消费", name: "收割", icon: "割",
     meme: false, max: 1, rarity: "gold",
     desc: "触发槽·消费：击杀敌人时在尸体处爆炸（伤害随怪血量走，有上限）并回 2 血，0.35 秒冷却。杀带冰封的怪是「碎冰」，杀带点燃的是「灰烬收割」，杀带破绽的是「处刑」。",
-    trans: { ranged: "子弹打死怪，尸体爆炸回血", melee: "剑气砍死怪，原地收割爆炸", orbit: "飞刃转死怪，圈内连环收割" } }
+    trans: { ranged: "子弹打死怪，尸体爆炸回血", melee: "剑气砍死怪，原地收割爆炸", orbit: "飞刃转死怪，圈内连环收割", charge: "重炮轰死怪，尸体爆炸回血" } }
 ];
 var attackChain = { form: null, cont: null, hit: null, trig: null }; /* 槽位 -> 模块 id */
+var chainBag = []; /* 编程台背包：拆下/被替换的模块都在这，不丢失 */
+var chainOrder = ["hit", "cont", "trig"]; /* 续行/命中/触发的结算先后，编程台可调序；默认命中先贴标记同发消费 */
 var chainSeen = {}; /* 联动首次触发播报（key=联动 id） */
 function chainModById(id) { return CHAIN_MODS.filter(function (x) { return x.id === id; })[0] || null; }
 function allCards() { return UPGRADES.concat(CHAIN_MODS); }
@@ -2107,7 +2177,9 @@ function chainText() {
     var m = chainModById(attackChain[slot]);
     return m ? m.name : "—";
   }
-  return "形态·" + nm("form") + " → 续行·" + nm("cont") + " → 命中·" + nm("hit") + " → 触发·" + nm("trig") +
+  return "形态·" + nm("form") + chainOrder.map(function (slot) {
+      return " → " + CHAIN_SLOT_NAME[slot] + "·" + nm(slot);
+    }).join("") +
     (chainComboName() ? "（联动「" + chainComboName() + "」）" : "");
 }
 /* 稀有度：银=基础数值，金=强力/机制，棱彩=梗王/任务终局/代价大件 */
@@ -2336,6 +2408,9 @@ var okrGoal = null, waveHurt = 0, okrRewardPending = 0, weeklyBonusPending = 0, 
 var comboStacks = 0, comboTimer = 0, focusT = 0;
 var bloodStacks = 0, bloodTimer = 0, thornsCd = 0, reapCd = 0;
 var boomerangs = [];
+var CHARGE_MAX = 1.1;      /* 蓄力重炮满蓄秒数（攻速越快蓄得越快） */
+var charging = false, chargeT = 0;
+function chargeFracNow() { return charging ? clamp01(chargeT / CHARGE_MAX) : 0; }
 function focusStacks() { return (S && S.focus > 0) ? Math.min(6, Math.floor(focusT / 0.5)) : 0; }
 function critChanceNow() {
   if (!S) return 0.1;
@@ -2606,16 +2681,17 @@ function artisanForge() {
 }
 function applyUpgrade(u) {
   if (u.kind === "module") {
-    /* 攻击链模块：写槽位不写 S；同槽旧模块被替换（构筑计数同步清掉） */
+    /* 攻击链模块：写槽位不写 S；同槽旧模块被替换后进背包（编程台可装回，不丢失） */
     var oldId = attackChain[u.slot];
-    if (oldId && oldId !== u.id) delete buildCounts[oldId];
+    if (oldId && oldId !== u.id && chainBag.indexOf(oldId) < 0) chainBag.push(oldId);
+    chainBag = chainBag.filter(function (x) { return x !== u.id; });
     attackChain[u.slot] = u.id;
     buildCounts[u.id] = 1;
     if (!simMode) {
       var oldMod = chainModById(oldId);
       floater(player.x, player.y - 46,
         "攻击链·" + CHAIN_SLOT_NAME[u.slot] + "槽装入【" + u.name + "】" +
-        (oldMod && oldId !== u.id ? "（替换【" + oldMod.name + "】）" : "") +
+        (oldMod && oldId !== u.id ? "（【" + oldMod.name + "】进背包，编程台可装回）" : "") +
         (chainComboName() ? " 联动「" + chainComboName() + "」就绪！" : ""),
         "#c9a8e8", 16);
       renderBuild(); lastHud = ""; updateHUD();
@@ -3076,7 +3152,9 @@ function dpsBreakdown(sv) {
   var s = sv || S || freshStats();
   var rateRatio = S && S.rateMul ? s.rateMul / S.rateMul : 1;
   var flyRatio = S && S.flyMul ? s.flyMul / S.flyMul : 1;
-  var atkRate = atkRateMul() * rateRatio / form.interval; /* 次/秒 */
+  var atkRate = form.id === "charge"
+    ? atkRateMul() * rateRatio / (0.85 + form.interval) /* 蓄力重炮：平均蓄 0.85 秒 + 后摇 */
+    : atkRateMul() * rateRatio / form.interval; /* 次/秒 */
   var hitRate = form.id === "orbit"
     ? 1 / (0.26 / (Math.sqrt(Math.max(0.01, s.rateMul)) * s.flyMul)) : atkRate;
   var critMul = clauseOn("taxfree") ? 2 : 1 + Math.pow(0.7, lawN("crittax")); /* 《合理避税》取消暴伤惩罚 */
@@ -3084,7 +3162,7 @@ function dpsBreakdown(sv) {
   var critChance = Math.min(0.95, s.crit);
   var critExp = 1 + (critChance + (1 - critChance) * p404) * (critMul - 1);
   var bookMul = hasCurio("book") ? 1 + 0.08 * curios.length : 1;
-  var base = form.dmg * s.dmgMul * bookMul;
+  var base = form.dmg * (form.id === "charge" ? 1.85 : 1) * s.dmgMul * bookMul; /* 蓄力平均倍率 */
   var core = base * s.count * hitRate * critExp;
   var aux = 0;
   if (s.explosion > 0) aux += core * (0.45 + 0.18 * s.explosion) * 0.55;
@@ -3177,6 +3255,7 @@ function previewLine(u) {
   var before = dpsBreakdown(S).total;
   var saveS = S, saveCounts = buildCounts, saveQuests = quests;
   var saveChain = JSON.parse(JSON.stringify(attackChain));
+  var saveBag = chainBag.slice();
   var saveHp = player.hp, saveMax = player.maxhp, saveR = player.r;
   S = JSON.parse(JSON.stringify(S)); buildCounts = JSON.parse(JSON.stringify(buildCounts));
   quests = JSON.parse(JSON.stringify(quests));
@@ -3191,7 +3270,7 @@ function previewLine(u) {
   if (saveS.artisan > 0 && !u.kind) S.dmgMul *= 1.015; /* 工匠打磨预览 */
   var after = dpsBreakdown(S).total;
   simMode = false;
-  S = saveS; buildCounts = saveCounts; quests = saveQuests; attackChain = saveChain;
+  S = saveS; buildCounts = saveCounts; quests = saveQuests; attackChain = saveChain; chainBag = saveBag;
   player.hp = saveHp; player.maxhp = saveMax; player.r = saveR;
   var pct = before > 0 ? (after - before) / before : 0;
   var tier, cls = "";
@@ -3253,7 +3332,12 @@ function renderPauseFormula() {
     (roleId === "grinder" ? " 当前叠层 " + grindStacks + "/20（攻速 +" + Math.round(grindStacks * 1.5) + "%）" : "") +
     "<br><b>副武器</b> " + (subForm ? subForm.name + "（伤害为辅，共享全局强化，按住攻击键才开火）" : "未购买，波间商店可买一把另一种形态") + "</div>" +
     '<div class="contracts"><b>攻击链</b> ' + chainText() +
-    "<br>结算顺序：形态打伤害 → 命中槽贴标记（聚拢/破绽/点燃/冰封）→ 续行槽消费（弹射/回旋/分裂）→ 触发槽消费（引信/雷罚/收割）。任意标记×消费都有联动：聚拢+弹射=磁暴，点燃+雷罚=雷火，冰封+收割=碎冰。</div>" +
+    "<br>当前结算顺序：形态打伤害 → " + chainOrder.map(function (sl) { return CHAIN_SLOT_NAME[sl] + "槽"; }).join(" → ") +
+    "。命中槽在前=同发贴标记同发消费；消费槽在前=先吃上一发的标记、本发标记留给下一发。波间编程台可拆装模块、调顺序、查 24 种配方。任意标记×消费都有联动：聚拢+弹射=磁暴，点燃+雷罚=雷火，冰封+收割=碎冰。</div>" +
+    '<div class="contracts"><b>怪物图鉴 · 行为惩罚</b><br>' +
+    ENEMY_BEHAVIOR.map(function (b) {
+      return "<b>" + ENEMY_TYPES[b[0]].name + "·" + b[1] + "</b>：" + b[2];
+    }).join("<br>") + "</div>" +
     '<div class="contracts">' + nextUnlockText() + "（局外只解锁内容，不加数值）</div>";
 }
 function updateDpsRoll(dt) {
@@ -3393,6 +3477,7 @@ function resetInputState() {
   keys = {};
   joyVec.x = 0; joyVec.y = 0;
   atkKey = false; atkMouse = false; atkTouch = false; atkBuffer = 0;
+  charging = false; chargeT = 0;
   hitstopUntil = 0; tapInfo = null;
   if (typeof joy !== "undefined" && joy) {
     if (joyId !== null && joyId !== undefined) { try { joy.releasePointerCapture(joyId); } catch (e) {} }
@@ -3657,6 +3742,8 @@ function startRun(f) {
   comboStacks = 0; comboTimer = 0; focusT = 0; bloodStacks = 0; bloodTimer = 0;
   thornsCd = 0; reapCd = 0; boomerangs = [];
   attackChain = { form: f.id, cont: null, hit: null, trig: null }; /* 攻击链开局清空 */
+  chainBag = []; chainOrder = ["hit", "cont", "trig"];
+  charging = false; chargeT = 0;
   chainSeen = {};
   highlights = freshHighlights();
   if (roleId === "intern") S.dmgMul *= 0.9; /* 实习生伤害 -10%（金币/立法在各自公式里） */
@@ -3911,12 +3998,15 @@ function pickSpawnType() {
     portals.filter(function (p) { return p.type === "meeting"; }).length;
   var kpiN = enemies.filter(function (e) { return e.type === "kpi"; }).length +
     portals.filter(function (p) { return p.type === "kpi"; }).length;
+  var thiefN = enemies.filter(function (e) { return e.type === "thief"; }).length +
+    portals.filter(function (p) { return p.type === "thief"; }).length;
   var extra = [
     ["bomber", room >= 2 ? (room >= 4 ? 16 : 15) : 0],
     ["helmet", room >= 3 ? (room >= 4 ? 14 : 12) : 0],
     ["splitter", room >= 3 ? (room >= 4 ? 14 : 10) : 0],
     ["kpi", theme.id === "boss" || kpiN >= 4 ? 0 : room >= 2 ? (room >= 4 ? 12 : 10) : 0],
-    ["meeting", theme.id === "boss" || meetingN >= 2 ? 0 : room >= 3 ? (room >= 4 ? 10 : 8) : 0]
+    ["meeting", theme.id === "boss" || meetingN >= 2 ? 0 : room >= 3 ? (room >= 4 ? 10 : 8) : 0],
+    ["thief", theme.id === "boss" || thiefN >= 2 ? 0 : room >= 2 ? 7 : 0]
   ];
   if (waveElapsed < 4) extra.forEach(function (x) { x[1] *= 0.3; });
   var pool = [["chaser", w[0]], ["shooter", w[1]], ["tank", w[2]]].concat(extra);
@@ -4042,7 +4132,7 @@ function inHazard(hz, x, y) {
   return ex * ex + ey * ey < 1;
 }
 function aimRange() {
-  return form.id === "melee" ? 540 : 820;
+  return form.id === "melee" ? 540 : form.id === "charge" ? 860 : 820;
 }
 var ENEMY_TYPES = {
   chaser:  { name: "贴贴怪", hp: 34, speed: 114, r: 15, dmg: 5, gold: [2, 4], quips: ["贴贴！", "别跑嘛", "抱抱"] },
@@ -4053,10 +4143,26 @@ var ENEMY_TYPES = {
   splitter:{ name: "分裂怪", hp: 58, speed: 102, r: 18, dmg: 7, gold: [3, 6], quips: ["我有两条命", "打我试试", "细胞分裂中"] },
   mini:    { name: "小分裂怪", hp: 16, speed: 152, r: 10, dmg: 4, gold: [1, 2], quips: ["我来了！", "小小的也很强"] },
   treasure:{ name: "宝箱怪", hp: 235, speed: 168, r: 21, dmg: 0, gold: [34, 54], quips: ["别追我！", "金币是我的！", "跑跑跑！"] },
+  thief:   { name: "摸鱼贼", hp: 48, speed: 152, r: 14, dmg: 0, gold: [6, 10], quips: ["摸鱼时间到！", "借点金币花花", "带薪摸鱼，顺手牵羊"] },
   meeting: { name: "会议怪", hp: 128, speed: 80, r: 19, dmg: 9, gold: [8, 13], quips: ["开个会！", "同步一下", "拉个群讨论", "我简单讲两句"] },
   kpi:     { name: "KPI怪", hp: 88, speed: 98, r: 17, dmg: 10, gold: [7, 12], quips: ["KPI！", "月底考核", "指标翻倍", "完不成扣钱"] },
   boss:    { name: "甲方爸爸", hp: 1680, speed: 88, r: 40, dmg: 22, gold: [30, 40], quips: BOSS_LINES }
 };
+/* 怪物行为惩罚图鉴：每种怪在惩罚你哪种打法，暂停页可查（考题不是客制，毕业构筑照样碾过去） */
+var ENEMY_BEHAVIOR = [
+  ["chaser", "惩罚站桩", "贴贴怪成群贴脸围殴，站着不动输出就会被贴满——边打边走位。"],
+  ["shooter", "惩罚直线走位", "喷子怪保持距离发弹幕，站桩或直线跑都会吃满——横向拉扯躲弹。"],
+  ["tank", "惩罚正面硬扛", "加班牛蓄力后直线冲锋，有虚线预警——看到预警横移，别在它正前方贪刀。"],
+  ["bomber", "惩罚贴脸贪刀", "自爆怪近身点引线，1 秒后爆炸——提前打爆它，或点着了就拉开。"],
+  ["helmet", "惩罚无脑暴击/爆炸", "头盔怪的头盔能挡一次暴击或爆炸，头盔还会飞出去砸队友——先用普通攻击敲掉头盔。"],
+  ["splitter", "惩罚单体点杀", "分裂怪死了变两只小分裂怪——范围伤害清场，别只盯着一只打。"],
+  ["mini", "惩罚忽视小怪", "小分裂怪速度快、成群贴脸——顺手清掉，别让它们围住你。"],
+  ["treasure", "惩罚贪婪拖延", "宝箱怪背着金币逃跑，13 秒后消失——追不追是贪婪抉择，追就别恋战。"],
+  ["thief", "惩罚分心", "摸鱼贼冲过来偷你的金币，偷完转身就跑，9 秒后带着钱消失——优先击杀，杀掉能追回被偷的金币。"],
+  ["meeting", "惩罚不管队友", "会议怪开会时周围怪加速、会开满给队友回血——集火/冻结/滑倒打断它，先打谁是考题。"],
+  ["kpi", "惩罚拖延", "KPI怪血量随时间持续上涨，越拖越肉（上限 2.6 倍）——速杀或先集火，别把它留到最后。"],
+  ["boss", "惩罚站桩贪输出", "甲方爸爸三阶段：冲刺、弹幕、狂暴全屏弹幕+红圈砸公文包，还有预警能躲——活着才有输出。"]
+];
 /* 主题对敌人的修正：带火更快更疼、冰原更慢更耐打、精英全面加强但金币翻倍 */
 var THEME_ENEMY = {
   entrance: { hp: 1, speed: 1, dmg: 0, gold: 1, size: 1, shootCd: 1 },
@@ -4070,7 +4176,7 @@ var THEME_ENEMY = {
 };
 function spawnEnemy(type, posOverride, forceElite) {
   var t = ENEMY_TYPES[type];
-  var elite = type !== "boss" && type !== "treasure" && lawN("flat") === 0 &&
+  var elite = type !== "boss" && type !== "treasure" && type !== "thief" && lawN("flat") === 0 &&
     (forceElite || theme.id === "elite" || Math.random() < diffCfg().eliteChance);
   /* 《扁平化管理》：精英降为普通员工；精英地牢的地形加成也压平一截，奖励保留一部分 */
   var mod = (theme.id === "elite" && lawN("flat") > 0)
@@ -4101,13 +4207,14 @@ function spawnEnemy(type, posOverride, forceElite) {
     spiralLeft: 0, spiralT: 0, spiralAngle: 0,
     speech: Math.random() < 0.45 ? t.quips[irand(0, t.quips.length - 1)] : "", speechT: rand(1.4, 2.4),
     wob: rand(0, 6.28), bossT: 2.6, bossPhase: 0, citeT: 6.5, citePending: null,
-    escapeT: 13, wanderA: rand(0, 6.283),
+    escapeT: 13, wanderA: rand(0, 6.283), stolen: 0, fleeing: false,
     meetCd: rand(2.6, 4.2), meetT: 0, meetDmg: 0, buffT: 0, eventElite: false,
     kpiBase: 0, kpiLabelT: rand(1.2, 2.2), baseR: 0
   };
   e.baseR = e.r;
   if (type === "treasure") { e.speed = 168; e.dmg = 0; e.speech = "别追我！金币是我的！"; e.speechT = 2.4; }
-  e.dmg = type === "treasure" ? 0 : Math.max(1, Math.round(e.dmg * diffCfg().dmg * (type !== "boss" ? Math.pow(1.2, lawN("bonus")) : 1)));
+  if (type === "thief") { e.dmg = 0; e.speech = "摸鱼时间到，借点金币！"; e.speechT = 2.2; }
+  e.dmg = (type === "treasure" || type === "thief") ? 0 : Math.max(1, Math.round(e.dmg * diffCfg().dmg * (type !== "boss" ? Math.pow(1.2, lawN("bonus")) : 1)));
   if (elite && theme.id !== "elite") { /* 地狱难度随机精英 / 精英乱入 */
     e.hp = e.maxhp = Math.round(e.hp * 1.55); e.r *= 1.14; e.dmg += 2;
     e.gold = [e.gold[0] * 2, e.gold[1] * 2];
@@ -4421,17 +4528,19 @@ function killEnemy(e) {
   if (attackChain.trig === "mod_reap" && reapCd <= 0) {
     reapCd = 0.35;
     var rmk = markOf(e);
-    if (!rmk && attackChain.hit) {
+    if (!rmk && attackChain.hit && chainOrder.indexOf("hit") < chainOrder.indexOf("trig")) {
+      /* 命中槽在触发槽前面：这一发的标记赶得上收割；调序把触发提前则赶不上 */
       rmk = { mod_gather: "gather", mod_weak: "weak", mod_ignite: "ignite", mod_frost: "frost" }[attackChain.hit] || "";
     }
+    var reapHitId = { gather: "mod_gather", weak: "mod_weak", ignite: "mod_ignite", frost: "mod_frost" }[rmk] || null;
     var rmul = rmk === "frost" ? 1.7 : rmk === "weak" ? 1.5 : rmk === "ignite" ? 1.3 : rmk === "gather" ? 1.25 : 1;
-    announceCombo(attackChain.hit, "mod_reap", e, rmk === "frost" ? "#7fc4d8" : "#e08a5c");
+    announceCombo(reapHitId, "mod_reap", e, rmk === "frost" ? "#7fc4d8" : "#e08a5c");
     if (rmk === "frost") {
       burst(e.x, e.y, "#a8dcea", 26, 380);
       floater(e.x, e.y - 40, "碎冰！", "#7fc4d8", 20);
     }
     healPlayer(e.type === "boss" ? 12 : 2);
-    var rc = chainComboOf(attackChain.hit, "mod_reap");
+    var rc = chainComboOf(reapHitId, "mod_reap");
     explodeAt(e.x, e.y, 0, e.id, { fixedDmg: Math.min(95, 14 + e.maxhp * 0.22) * rmul,
       noChain: true, label: (rc ? rc.name : "收割") + "！", labelKey: "reap-boom",
       color: rmk === "frost" ? "#7fc4d8" : "#e08a5c" });
@@ -4480,6 +4589,11 @@ function killEnemy(e) {
   hitSfx(false, true);
   floater(e.x, e.y, e.type === "boss" ? "甲方倒下了！" : "击杀 +" + 1, "#c4b5fd", e.type === "boss" ? 24 : 13);
   var g = Math.max(1, Math.round(irand(e.gold[0], e.gold[1]) * goldMulNow()));
+  if (e.type === "thief" && e.stolen > 0) {
+    g += e.stolen;
+    floater(e.x, e.y - 40, "追回被偷的 " + e.stolen + " 金币！", "#ffd166", 18);
+    showStreak("摸鱼贼落网！");
+  }
   if (S && S.koi > 0 && Math.random() < 0.10 + 0.07 * S.koi) {
     g *= 2;
     floater(e.x, e.y - 30, "锦鲤！双倍金币", "#ffd166", 17);
@@ -4580,11 +4694,19 @@ function fireProjectile(angle, opts) {
     homing: opts.homing !== undefined ? opts.homing : S.homing + S.guide * 1.6,
     split: opts.split !== undefined ? opts.split : (opts.kind === "text" ? 0 : S.split),
     forceCrit: is404, hitSet: opts.hitSet || {}, angle: angle, spin: rand(0, 6.28), trail: [],
-    noChain: !!opts.noChain, bornT: 0,
+    noChain: !!opts.noChain, bornT: 0, fullCharge: !!opts.fullCharge,
     elem: opts.elem !== undefined ? opts.elem : (opts.kind === "text" ? null : rollElement())
   });
 }
-function doAttack() {
+function fireCharge() {
+  var frac = clamp01(chargeT / CHARGE_MAX);
+  charging = false; chargeT = 0;
+  doAttack(frac);
+  atkCd = form.interval / atkRateMul();
+  atkBuffer = 0;
+  if (frac >= 1) { trauma = Math.min(1, trauma + 0.28); vibrate(18); }
+}
+function doAttack(chargeFrac) {
   var target = nearestEnemy(player.x, player.y, aimRange(), null, true);
   var baseAngle = target ? angTo(player.x, player.y, target.x, target.y) : player.aim;
   player.aim = baseAngle;
@@ -4592,12 +4714,27 @@ function doAttack() {
   player.swingT = player.swingDur = 0.36; /* 前摇->挥出->后摇全程 */
 
   if (form.id !== "orbit") {
-    var spreadStep = form.id === "melee" ? 0.24 : 0.13;
+    var spreadStep = form.id === "melee" ? 0.24 : form.id === "charge" ? 0.16 : 0.13;
     for (var i = 0; i < S.count; i++) {
       var off = (i - (S.count - 1) / 2) * spreadStep;
-      fireProjectile(baseAngle + off, {});
+      if (form.id === "charge") {
+        /* 蓄力翻译：蓄得越满伤害/体型/弹速/穿透越高，满蓄爆裂；
+           数量=并联炮管，爆炸/弹跳/分裂/元素/404/攻击链全走通用管线 */
+        var cf = clamp01(chargeFrac || 0);
+        fireProjectile(baseAngle + off, {
+          dmg: form.dmg * (0.55 + 2.05 * cf),
+          speed: form.projSpeed * (0.9 + 0.35 * cf),
+          r: form.projR * (0.78 + 0.5 * cf),
+          pierce: form.basePierce + S.pierce + (cf >= 1 ? 2 : 0),
+          fullCharge: cf >= 1
+        });
+      } else {
+        fireProjectile(baseAngle + off, {});
+      }
     }
-    beep(form.id === "melee" ? 700 : 980, 0.06, "square", 0.032, -320);
+    beep(form.id === "melee" ? 700 : form.id === "charge" ? 300 : 980,
+      form.id === "charge" ? 0.16 : 0.06, form.id === "charge" ? "sawtooth" : "square",
+      form.id === "charge" ? 0.055 : 0.032, form.id === "charge" ? -140 : -320);
   } else {
     beep(560, 0.05, "triangle", 0.026, 240);
   }
@@ -4620,22 +4757,27 @@ function doAttack() {
    只在按住攻击键时开火（参与感不打折），节奏比主武器慢 15%。环绕副武器走副刃判定。 */
 function doSubAttack() {
   if (!subForm || subForm.id === "orbit") return;
-  var range = subForm.id === "melee" ? 540 : 820;
+  var range = subForm.id === "melee" ? 540 : subForm.id === "charge" ? 860 : 820;
   var target = nearestEnemy(player.x, player.y, range, null, true);
   var baseAngle = target ? angTo(player.x, player.y, target.x, target.y) : player.aim;
-  var spreadStep = subForm.id === "melee" ? 0.24 : 0.13;
+  var spreadStep = subForm.id === "melee" ? 0.24 : subForm.id === "charge" ? 0.16 : 0.13;
   for (var i = 0; i < S.count; i++) {
     var off = (i - (S.count - 1) / 2) * spreadStep;
     fireProjectile(baseAngle + off, {
-      dmg: subForm.dmg * 0.55, speed: subForm.projSpeed, life: subForm.projLife,
-      r: subForm.projR * 0.9, kind: subForm.id, pierce: subForm.basePierce + S.pierce
+      /* 副炮自动蓄力：按近满蓄的倍率发射，节奏由 interval 控制 */
+      dmg: subForm.dmg * 0.55 * (subForm.id === "charge" ? 1.9 : 1),
+      speed: subForm.projSpeed, life: subForm.projLife,
+      r: subForm.projR * (subForm.id === "charge" ? 1.1 : 0.9),
+      kind: subForm.id, pierce: subForm.basePierce + S.pierce,
+      fullCharge: subForm.id === "charge"
     });
   }
   beep(subForm.id === "melee" ? 620 : 860, 0.05, "square", 0.022, -260);
 }
 /* ================= 攻击链结算 =================
-   固定顺序：形态打伤害 → 命中槽贴标记 → 续行槽消费 → 触发槽消费。
-   标记先贴，所以聚拢+弹射 / 破绽+引信同一发就联动；
+   顺序由编程台的 chainOrder 决定（默认命中→续行→触发）：
+   命中槽在前，这一发贴的标记这一发就被消费（聚拢+弹射/破绽+引信同发联动）；
+   消费槽在前，只能吃上一发留下的标记，本发新标记留给下一发；
    消费者无标记只有基础效果（弹射照常弹、引信不炸），不能自给自足。 */
 function nearestAlive(x, y, maxD, exclude) {
   var best = null, bd = maxD * maxD;
@@ -4671,9 +4813,7 @@ function markOf(en) {
   if (en.gatherT > 0) return "gather";
   return "";
 }
-function resolveChain(en, dmg) {
-  if (!attackChain.hit && !attackChain.cont && !attackChain.trig) return;
-  /* 1) 命中槽：贴标记 */
+function chainStepHit(en, dmg) {
   var hitId = attackChain.hit;
   if (hitId === "mod_gather") {
     var gathered = enemies.filter(function (o) { return o.hp > 0 && o.gatherT > 0; }).length;
@@ -4708,7 +4848,8 @@ function resolveChain(en, dmg) {
       burst(en.x, en.y, "#a8dcea", 5, 110);
     }
   }
-  /* 2) 续行槽 */
+}
+function chainStepCont(en, dmg, hitId) {
   var cont = attackChain.cont;
   if (cont === "mod_ricochet") {
     var consumeGather = en.gatherT > 0;
@@ -4758,7 +4899,8 @@ function resolveChain(en, dmg) {
     if (hitId) announceCombo(hitId, cont, en,
       hitId === "mod_gather" ? "#c9a8e8" : (hitId === "mod_ignite" ? "#e08a5c" : "#d8b46a"));
   }
-  /* 3) 触发槽 */
+}
+function chainStepTrig(en, dmg, hitId) {
   var trig = attackChain.trig;
   if (trig === "mod_fuse") {
     var mk = markOf(en);
@@ -4803,6 +4945,19 @@ function resolveChain(en, dmg) {
         });
     }
   }
+}
+function resolveChain(en, dmg) {
+  if (!attackChain.hit && !attackChain.cont && !attackChain.trig) return;
+  /* 编程台调序：按 chainOrder 依次结算。消费槽排在命中槽前面时，
+     只能吃上一发留下的标记（markModBefore），本发新标记留给下一发；
+     命中槽在前则同发贴标记同发消费，联动名也按实际吃到的标记报。 */
+  var markModBefore = { gather: "mod_gather", weak: "mod_weak", ignite: "mod_ignite", frost: "mod_frost" }[markOf(en)] || null;
+  var hitRan = false;
+  chainOrder.forEach(function (slot) {
+    if (slot === "hit") { chainStepHit(en, dmg); hitRan = true; }
+    else if (slot === "cont") chainStepCont(en, dmg, hitRan ? attackChain.hit : markModBefore);
+    else if (slot === "trig") chainStepTrig(en, dmg, hitRan ? attackChain.hit : markModBefore);
+  });
 }
 /* 统一命中处理：弹体命中循环与环绕刃共用。
    opts: crit/angle/kx/ky/color/particle/elem/isText/exploGate(环绕爆炸冷却) */
@@ -5492,7 +5647,8 @@ function update(dt) {
     }
   }
   var grip = theme.id === "ice" ? (inIcePatch ? 1.1 : 2.4) : 18; // 越小越滑
-  var maxSp = player.speed * playerSpeedMul() * (theme.id === "ice" ? 1.12 : 1);
+  var maxSp = player.speed * playerSpeedMul() * (theme.id === "ice" ? 1.12 : 1) *
+    (charging ? 0.45 : 1); /* 蓄力重炮：蓄力时移速大降，站位换伤害 */
   var tvx = 0, tvy = 0;
   if (ml > 0.12) {
     var sp = maxSp * Math.min(1, ml);
@@ -5620,9 +5776,22 @@ function update(dt) {
   }
   player.aimTarget = aimTarget;
 
-  /* 攻击：必须按住 */
+  /* 攻击：必须按住。蓄力重炮：按住蓄力（移速降低），松开或蓄满发射 */
   atkCd -= dt; atkBuffer -= dt;
-  if ((attacking() || atkBuffer > 0) && atkCd <= 0) {
+  if (form.id === "charge") {
+    if (attacking() && atkCd <= 0) {
+      if (!charging) { charging = true; chargeT = 0; }
+      var wasFull = chargeT >= CHARGE_MAX;
+      chargeT = Math.min(CHARGE_MAX, chargeT + dt * atkRateMul());
+      if (chargeT >= CHARGE_MAX && !wasFull) {
+        floater(player.x, player.y - 52, "蓄满！", "#e0aa4e", 17);
+        beep(1320, 0.12, "triangle", 0.05, 330);
+      }
+      if (chargeT >= CHARGE_MAX) fireCharge();
+    } else if (!attacking() && charging) {
+      fireCharge();
+    }
+  } else if ((attacking() || atkBuffer > 0) && atkCd <= 0) {
     doAttack();
     atkCd = form.interval / atkRateMul(); /* 限速令/996/咖啡统一结算 */
     atkBuffer = 0;
@@ -5866,6 +6035,43 @@ function update(dt) {
       e.x += (Math.cos(fleeA) * tsp + e.vx) * dt;
       e.y += (Math.sin(fleeA) * tsp + e.vy) * dt;
       if (Math.random() < dt * 6) burst(e.x, e.y - e.r, "#ffd166", 2, 90);
+    } else if (e.type === "thief") {
+      if (!e.fleeing) {
+        /* 目标明确：直奔玩家钱包，贴身就下手 */
+        e.x += (Math.cos(a) * e.speed * slowMul + e.vx) * dt;
+        e.y += (Math.sin(a) * e.speed * slowMul + e.vy) * dt;
+        if (d < 54) {
+          e.fleeing = true; e.escapeT = 9;
+          e.stolen = Math.min(gold, 12 + room * 3 + irand(0, 6));
+          gold -= e.stolen;
+          e.speech = e.stolen > 0 ? "得手了！溜了溜了" : "兜比脸干净？溜了";
+          e.speechT = 1.8;
+          floater(player.x, player.y - 44, e.stolen > 0 ? "摸鱼贼偷走了 " + e.stolen + " 金币！优先击杀追回" : "摸鱼贼没偷到钱，跑了！",
+            "#e0aa4e", 17);
+          burst(e.x, e.y, "#ffd166", 16, 220);
+          beep(1560, 0.14, "sine", 0.055, -520);
+          updateHUD();
+        }
+      } else {
+        e.escapeT -= dt;
+        if (e.escapeT <= 0) {
+          e.hp = 0; e.escaped = true;
+          floater(e.x, e.y - 30, e.stolen > 0 ? "摸鱼贼带着 " + e.stolen + " 金币跑了…" : "摸鱼贼跑了…", "#e0aa4e", 17);
+          burst(e.x, e.y, "#c99a34", 20, 220);
+          beep(520, 0.2, "sine", 0.05, -260);
+          return;
+        }
+        e.wanderA += dt * 2.1;
+        var thiefFleeA = Math.atan2(e.y - player.y, e.x - player.x) + Math.sin(e.wanderA) * 0.6;
+        if (e.x < 190 || e.x > WORLD_W - 190 || e.y < 170 || e.y > WORLD_H - 170) {
+          var thiefCenterA = Math.atan2(WORLD_H / 2 - e.y, WORLD_W / 2 - e.x);
+          thiefFleeA = thiefFleeA * 0.45 + thiefCenterA * 0.55;
+        }
+        var thiefSp = (d < 300 ? 218 : 168) * slowMul;
+        e.x += (Math.cos(thiefFleeA) * thiefSp + e.vx) * dt;
+        e.y += (Math.sin(thiefFleeA) * thiefSp + e.vy) * dt;
+        if (e.stolen > 0 && Math.random() < dt * 7) burst(e.x, e.y - e.r, "#ffd166", 2, 90);
+      }
     } else if (e.type === "bomber") {
       if (e.fuseT < 0 && d < 96) { e.fuseT = 1.0; e.speech = "要爆了！"; e.speechT = 1.0; beep(1200, 0.12, "square", 0.04, 600); }
       var bMul = e.fuseT >= 0 ? 0.35 : 1;
@@ -6005,7 +6211,7 @@ function update(dt) {
       }
     }
     /* 接触伤害 */
-    if (e.hp > 0 && e.type !== "treasure" && e.frozenT <= 0 && dist2(e.x, e.y, player.x, player.y) < (e.r + player.r - 3) * (e.r + player.r - 3) && e.touchCd <= 0) {
+    if (e.hp > 0 && e.type !== "treasure" && e.type !== "thief" && e.frozenT <= 0 && dist2(e.x, e.y, player.x, player.y) < (e.r + player.r - 3) * (e.r + player.r - 3) && e.touchCd <= 0) {
       e.touchCd = 1.05;
       hurtPlayer(e.dmg, e.x, e.y, e.name + "的贴脸攻击");
       var pa = angTo(player.x, player.y, e.x, e.y);
@@ -6066,6 +6272,10 @@ function update(dt) {
             kx: Math.cos(ka) * (p.kind === "melee" ? 360 : 260), ky: Math.sin(ka) * (p.kind === "melee" ? 360 : 260),
             color: p.kind === "text" ? "#ff9ec4" : "#fff", particle: p.kind === "melee" ? "#7ee8d8" : "#ffd9a0",
             elem: p.elem, isText: p.kind === "text" });
+          if (p.fullCharge) { /* 蓄满的一炮命中爆裂（不连锁，防套娃） */
+            explodeAt(en.x, en.y, p.dmg * 0.45, en.id, { noChain: true, small: true,
+              label: "满蓄爆裂！", labelKey: "charge-boom", color: "#e0aa4e" });
+          }
           if (p.split > 0 && p.kind !== "text" && projectiles.length < 220) {
             for (var sgn = -1; sgn <= 1; sgn += 2) {
               fireProjectile(ka + sgn * 0.55, { fromX: en.x, fromY: en.y, dmg: p.dmg / S.dmgMul * 0.45,
@@ -6498,7 +6708,7 @@ function rollKoiFree() {
 }
 function rollPicks() {
   var avail = allCards().filter(function (u) {
-    return u.kind === "module" ? attackChain[u.slot] !== u.id : (buildCounts[u.id] || 0) < u.max;
+    return u.kind === "module" ? !buildCounts[u.id] : (buildCounts[u.id] || 0) < u.max;
   });
   var picks = [];
   /* 商店锁定：锁定的卡刷新/下一轮都不换掉，直到买下或手动解锁 */
@@ -6592,7 +6802,7 @@ function renderPicks() {
   if (currentPicks.length && currentPicks.length < 3) {
     allCards().forEach(function (u) {
       if (currentPicks.length < 3 && currentPicks.indexOf(u) < 0 &&
-          (u.kind === "module" ? attackChain[u.slot] !== u.id : (buildCounts[u.id] || 0) < u.max) &&
+          (u.kind === "module" ? !buildCounts[u.id] : (buildCounts[u.id] || 0) < u.max) &&
           u.trans && form && u.trans[form.id])
         currentPicks.push(u);
     });
@@ -6618,10 +6828,12 @@ function renderPicks() {
       '<div class="icon">' + u.icon + "</div><h3>" + u.name + (upgradeMode === "shop" ? "（" + RARITY_NAME[rarityOf(u)] + "·" + kindName(u) + "）" : "") + "</h3><p>" + u.desc + "</p>" +
       (u.kind === "quest" ? '<p class="questline">任务：' + u.quest.label + " → 完成后成长（进度看构筑栏）</p>" : "") +
       (u.kind === "cost" ? '<p class="costline">代价：' + u.cost + "</p>" : "") +
-      (u.kind === "module" ? '<p class="chainline">攻击链：' + chainText() + "</p>" : "") +
+      (u.kind === "module" ? '<p class="chainline">攻击链：' + chainText() +
+        "<br>结算顺序：形态打伤害 → " + chainOrder.map(function (sl) { return CHAIN_SLOT_NAME[sl] + "槽"; }).join(" → ") +
+        "（波间编程台可调序、拆装，顺序决定标记同发消费还是留给下一发）</p>" : "") +
       '<p class="trans">你的形态：' + u.trans[form.id] + "</p>" + previewLine(u) +
       (u.kind === "module" && attackChain[u.slot] && attackChain[u.slot] !== u.id
-        ? '<p class="owned">将替换：【' + chainModById(attackChain[u.slot]).name + "】（" + CHAIN_SLOT_NAME[u.slot] + "槽只能装 1 个）</p>"
+        ? '<p class="owned">将替换：【' + chainModById(attackChain[u.slot]).name + "】进背包（" + CHAIN_SLOT_NAME[u.slot] + "槽只能装 1 个，编程台可换回）</p>"
         : buildCounts[u.id] && u.kind !== "module" ? '<p class="owned">已持有 ×' + buildCounts[u.id] + "，再选继续叠</p>" : "") +
       (lockedId === u.id ? '<p class="owned">🔒 已锁定，刷新不换掉</p>' : "");
     btn.addEventListener("click", function () {
@@ -6635,7 +6847,7 @@ function renderPicks() {
         beep(980, 0.12, "sine", 0.05, 320);
         /* 补一张新卡顶替买走的 */
         var avail = allCards().filter(function (x) {
-          return (x.kind === "module" ? attackChain[x.slot] !== x.id : (buildCounts[x.id] || 0) < x.max) &&
+          return (x.kind === "module" ? !buildCounts[x.id] : (buildCounts[x.id] || 0) < x.max) &&
             currentPicks.indexOf(x) < 0;
         });
         if (avail.length) currentPicks[idx] = avail[irand(0, avail.length - 1)];
@@ -6698,7 +6910,7 @@ function renderShop() {
     Math.ceil(player.hp) + " / " + player.maxhp + (player.hp >= player.maxhp ? "（已满）" : "") + "</small>";
   hb.disabled = gold < healCost() || player.hp >= player.maxhp;
   var avail = allCards().filter(function (u) {
-    return u.kind === "module" ? attackChain[u.slot] !== u.id : (buildCounts[u.id] || 0) < u.max;
+    return u.kind === "module" ? !buildCounts[u.id] : (buildCounts[u.id] || 0) < u.max;
   });
   eb.innerHTML = '买一个额外随机强化 <span class="price">' + extraCost() + ' 金币</span><small>' +
     (avail.length ? "随机抽一个直接装上" : "强化池已叠满") + "</small>";
@@ -6722,6 +6934,12 @@ function renderShop() {
     swb.innerHTML = '买副武器 <span class="price">' + subCost() + ' 金币</span><small>另一种形态，伤害为辅，共享全部全局强化</small>';
     swb.disabled = gold < subCost();
   }
+  var bnb = $("benchbtn");
+  var equippedN = (attackChain.hit ? 1 : 0) + (attackChain.cont ? 1 : 0) + (attackChain.trig ? 1 : 0);
+  bnb.innerHTML = '攻击链编程台 <span class="price">免费</span><small>已装 ' + equippedN + '/3 模块' +
+    (chainBag.length ? " · 背包 " + chainBag.length + " 件" : "") +
+    " · 拆装模块、调结算顺序、看 24 种配方图鉴</small>";
+  bnb.disabled = false;
 }
 /* 副武器槽：商店买一把另一种形态，上限 1 把。不做六武器属性表——
    副武器只借形态本身，强度全靠共享的全局强化长大。 */
@@ -6750,6 +6968,125 @@ function renderSubList() {
     wrap.appendChild(btn);
   });
 }
+/* ================= v21 攻击链编程台 =================
+   学 dsh 版《大学四年》的编程台/背包/配方图鉴，适配我们的四槽体系：
+   形态槽锁定（开局形态），续行/命中/触发三槽可拆下进背包、从背包装回、
+   交换结算顺序（chainOrder 直接决定 resolveChain 的执行先后）。 */
+function moduleState(id) {
+  if (attackChain.hit === id || attackChain.cont === id || attackChain.trig === id) return "equipped";
+  if (chainBag.indexOf(id) >= 0) return "bag";
+  return "missing";
+}
+function benchRefresh(msg) {
+  if (msg) shopMsg(msg);
+  renderBench(); renderPicks(); renderShop(); renderBuild(); lastHud = ""; updateHUD();
+}
+function renderBench() {
+  var wrap = $("benchslots"); wrap.innerHTML = "";
+  /* 形态槽：锁定，只看不拆 */
+  var formSlot = document.createElement("div");
+  formSlot.className = "benchslot";
+  formSlot.innerHTML = '<span class="bs-order">第 1 步 · 先打伤害</span>' +
+    '<span class="bs-slot">形态槽</span>' +
+    '<span class="bs-name">' + (form ? form.icon + " " + form.name : "—") + "</span>" +
+    '<span class="bs-desc">开局形态，整局锁定。后面三槽按你排的顺序结算它打出的每一发。</span>' +
+    '<span class="bs-btns"><button class="bsbtn" type="button" disabled>锁定</button></span>';
+  wrap.appendChild(formSlot);
+  chainOrder.forEach(function (slot, idx) {
+    var mod = chainModById(attackChain[slot]);
+    var div = document.createElement("div");
+    div.className = "benchslot" + (mod ? "" : " empty");
+    div.innerHTML = '<span class="bs-order">第 ' + (idx + 2) + ' 步结算</span>' +
+      '<span class="bs-slot">' + CHAIN_SLOT_NAME[slot] + "槽</span>" +
+      '<span class="bs-name">' + (mod ? mod.icon + " " + mod.name : "空槽") + "</span>" +
+      '<span class="bs-desc">' + (mod ? mod.desc : "还没装模块。选到" + CHAIN_SLOT_NAME[slot] + "槽模块，或从背包里装一件回来。") + "</span>";
+    var btns = document.createElement("span"); btns.className = "bs-btns";
+    var left = document.createElement("button");
+    left.type = "button"; left.className = "bsbtn"; left.textContent = "◀ 提前";
+    left.disabled = idx === 0;
+    left.setAttribute("aria-label", CHAIN_SLOT_NAME[slot] + "槽提前结算");
+    left.addEventListener("click", function () {
+      if (state !== "upgrade" || inputLocked() || idx === 0) return;
+      var t = chainOrder[idx - 1]; chainOrder[idx - 1] = slot; chainOrder[idx] = t;
+      beep(880, 0.09, "sine", 0.045, 200);
+      benchRefresh("结算顺序改了：" + chainText() + "。顺序决定标记同发消费还是留给下一发。");
+    });
+    var right = document.createElement("button");
+    right.type = "button"; right.className = "bsbtn"; right.textContent = "延后 ▶";
+    right.disabled = idx === chainOrder.length - 1;
+    right.setAttribute("aria-label", CHAIN_SLOT_NAME[slot] + "槽延后结算");
+    right.addEventListener("click", function () {
+      if (state !== "upgrade" || inputLocked() || idx === chainOrder.length - 1) return;
+      var t = chainOrder[idx + 1]; chainOrder[idx + 1] = slot; chainOrder[idx] = t;
+      beep(760, 0.09, "sine", 0.045, -160);
+      benchRefresh("结算顺序改了：" + chainText() + "。顺序决定标记同发消费还是留给下一发。");
+    });
+    btns.appendChild(left); btns.appendChild(right);
+    if (mod) {
+      var off = document.createElement("button");
+      off.type = "button"; off.className = "bsbtn takeoff"; off.textContent = "拆下进背包";
+      off.addEventListener("click", function () {
+        if (state !== "upgrade" || inputLocked()) return;
+        attackChain[slot] = null;
+        if (chainBag.indexOf(mod.id) < 0) chainBag.push(mod.id);
+        beep(620, 0.1, "sine", 0.045, -200);
+        benchRefresh("【" + mod.name + "】拆下进背包了，不丢失，随时装回。");
+      });
+      btns.appendChild(off);
+    }
+    div.appendChild(btns);
+    wrap.appendChild(div);
+  });
+  /* 背包 */
+  var bag = $("benchbag"); bag.innerHTML = "";
+  var bl = document.createElement("span"); bl.className = "bag-label";
+  bl.textContent = "背包（拆下/被替换的模块）：";
+  bag.appendChild(bl);
+  if (!chainBag.length) {
+    var em = document.createElement("span"); em.className = "bag-label";
+    em.textContent = "（空）拆下的模块会放这里";
+    bag.appendChild(em);
+  }
+  chainBag.forEach(function (id) {
+    var mod = chainModById(id); if (!mod) return;
+    var occupant = chainModById(attackChain[mod.slot]);
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "bagbtn";
+    btn.innerHTML = mod.icon + " " + mod.name +
+      "<small>装回" + CHAIN_SLOT_NAME[mod.slot] + "槽" +
+      (occupant ? "（换下【" + occupant.name + "】进背包）" : "") + "</small>";
+    btn.addEventListener("click", function () {
+      if (state !== "upgrade" || inputLocked()) return;
+      var occ = attackChain[mod.slot];
+      chainBag = chainBag.filter(function (x) { return x !== id; });
+      if (occ && occ !== id && chainBag.indexOf(occ) < 0) chainBag.push(occ);
+      attackChain[mod.slot] = id;
+      beep(980, 0.11, "sine", 0.05, 300);
+      benchRefresh("【" + mod.name + "】装回" + CHAIN_SLOT_NAME[mod.slot] + "槽！" +
+        (chainComboName() ? "联动「" + chainComboName() + "」就绪。" : ""));
+    });
+    bag.appendChild(btn);
+  });
+  /* 配方图鉴：24 种联动全列出 */
+  var rw = $("benchrecipes"); rw.innerHTML = "";
+  Object.keys(CHAIN_COMBOS).forEach(function (key) {
+    var parts = key.split("|"), hitId = parts[0], consId = parts[1];
+    var combo = chainComboOf(hitId, consId);
+    var hitMod = chainModById(hitId), consMod = chainModById(consId);
+    var lit = attackChain.hit === hitId &&
+      (attackChain.cont === consId || attackChain.trig === consId);
+    function needText(mod) {
+      var st = moduleState(mod.id);
+      return "【" + mod.name + "】" + (st === "equipped" ? "✓已装" : st === "bag" ? "在背包，装上即亮" : "✗还没拿到");
+    }
+    var div = document.createElement("div");
+    div.className = "recipe " + (lit ? "lit" : "off");
+    div.innerHTML = '<span class="rc-name">' + (lit ? "✔ " : "") + combo.name + "</span><br>" +
+      '<span class="rc-need">需要 ' + needText(hitMod) + " + " + needText(consMod) + "</span><br>" +
+      '<span class="rc-desc">' + combo.desc + "</span>";
+    rw.appendChild(div);
+  });
+}
 function sellPrice(u) {
   return rarityOf(u) === "prismatic" ? 30 : rarityOf(u) === "gold" ? 18 : 10;
 }
@@ -6758,8 +7095,9 @@ function removeUpgrade(u) {
   if (!buildCounts[u.id]) return;
   buildCounts[u.id]--;
   if (buildCounts[u.id] <= 0) delete buildCounts[u.id];
-  if (u.kind === "module") { /* 卸下模块：清槽，不动 S */
+  if (u.kind === "module") { /* 回收模块：清槽并移出背包，不动 S */
     if (attackChain[u.slot] === u.id) attackChain[u.slot] = null;
+    chainBag = chainBag.filter(function (x) { return x !== u.id; });
     return;
   }
   switch (u.id) {
@@ -6829,7 +7167,7 @@ function renderSellList() {
       shopMsg(u.kind === "module" ? "卸下了攻击链模块【" + u.name + "】，+" + sellPrice(u) + " 金币。" : "回收了「" + u.name + "」一层，+" + sellPrice(u) + " 金币。");
       beep(760, 0.12, "sine", 0.05, -200);
       renderSellList(); renderPicks(); renderShop(); renderBuild(); lastHud = ""; updateHUD();
-      if (!Object.keys(buildCounts).length) $("sellpanel").classList.remove("open");
+      if (!Object.keys(buildCounts).length) $("sellpanel").classList.remove("open"); $("benchpanel").classList.remove("open");
     });
     wrap.appendChild(btn);
   });
@@ -6917,7 +7255,7 @@ function updateSettle(dt) {
   }
 }
 function openUpgrade() {
-  $("sellpanel").classList.remove("open");
+  $("sellpanel").classList.remove("open"); $("benchpanel").classList.remove("open");
   $("subpanel").classList.remove("open");
   document.body.classList.remove("settling");
   resetInputState();
@@ -6953,14 +7291,14 @@ function openUpgrade() {
 /* Boss 击杀奖励：棱彩强化三选一（池空降金档）→ 稀有奇物 → 结算/无尽继续 */
 function openBossReward() {
   bossRewardPending = false;
-  $("sellpanel").classList.remove("open");
+  $("sellpanel").classList.remove("open"); $("benchpanel").classList.remove("open");
   $("subpanel").classList.remove("open");
   document.body.classList.remove("settling");
   resetInputState();
   state = "upgrade";
   upgradeMode = "bossreward";
   var avail = allCards().filter(function (u) {
-    return (u.kind === "module" ? attackChain[u.slot] !== u.id : (buildCounts[u.id] || 0) < u.max) &&
+    return (u.kind === "module" ? !buildCounts[u.id] : (buildCounts[u.id] || 0) < u.max) &&
       u.trans && form && u.trans[form.id];
   });
   var prism = shuffle(avail.filter(function (u) { return rarityOf(u) === "prismatic"; }).slice());
@@ -6988,7 +7326,7 @@ function afterBossCurio() {
   else endRun(true);
 }
 function openShopRoom() {
-  $("sellpanel").classList.remove("open");
+  $("sellpanel").classList.remove("open"); $("benchpanel").classList.remove("open");
   $("subpanel").classList.remove("open");
   resetInputState();
   state = "upgrade";
@@ -7062,7 +7400,7 @@ $("healbtn").addEventListener("click", function () {
 $("extrabtn").addEventListener("click", function () {
   if (state !== "upgrade" || inputLocked()) return;
   var avail = allCards().filter(function (u) {
-    return u.kind === "module" ? attackChain[u.slot] !== u.id : (buildCounts[u.id] || 0) < u.max;
+    return u.kind === "module" ? !buildCounts[u.id] : (buildCounts[u.id] || 0) < u.max;
   });
   if (gold < extraCost() || !avail.length) return;
   gold -= extraCost(); shop.extra++;
@@ -7075,7 +7413,7 @@ $("extrabtn").addEventListener("click", function () {
     if (p.id === lockedId) return p;
     if ((buildCounts[p.id] || 0) >= p.max) {
       var repl = allCards().filter(function (x) {
-        return (x.kind === "module" ? attackChain[x.slot] !== x.id : (buildCounts[x.id] || 0) < x.max) &&
+        return (x.kind === "module" ? !buildCounts[x.id] : (buildCounts[x.id] || 0) < x.max) &&
           currentPicks.indexOf(x) < 0;
       });
       return repl.length ? repl[irand(0, repl.length - 1)] : p;
@@ -7096,7 +7434,7 @@ $("curioskips").addEventListener("click", function () { if (state !== "curio" ||
 /* 贪婪抉择：跳过三选一换金币（锁定卡保留），或回收已有强化 */
 $("skipbtn").addEventListener("click", function () {
   if (state !== "upgrade" || upgradeMode !== "free" || inputLocked()) return;
-  $("sellpanel").classList.remove("open");
+  $("sellpanel").classList.remove("open"); $("benchpanel").classList.remove("open");
   addGold(15, false);
   beep(980, 0.14, "sine", 0.05, 320);
   floater(player.x, player.y - 40, "跳过三选一，金币 +15", "#ffd166", 16);
@@ -7105,24 +7443,25 @@ $("skipbtn").addEventListener("click", function () {
 });
 $("sellbtn").addEventListener("click", function () {
   if (state !== "upgrade" || inputLocked() || !Object.keys(buildCounts).length) return;
-  $("subpanel").classList.remove("open");
+  $("subpanel").classList.remove("open"); $("benchpanel").classList.remove("open");
   renderSellList();
   $("sellpanel").classList.add("open");
   beep(660, 0.1, "sine", 0.045, 200);
 });
 $("sellclose").addEventListener("click", function () {
   if (inputLocked()) return;
-  $("sellpanel").classList.remove("open");
+  $("sellpanel").classList.remove("open"); $("benchpanel").classList.remove("open");
 });
 $("lawbtn").addEventListener("click", function () {
   if (state !== "upgrade" || inputLocked() || !laws.length) return;
-  $("sellpanel").classList.remove("open");
+  $("sellpanel").classList.remove("open"); $("benchpanel").classList.remove("open");
   $("subpanel").classList.remove("open");
   openLawPanel();
 });
 $("subbtn").addEventListener("click", function () {
   if (state !== "upgrade" || inputLocked() || subForm) return;
-  $("sellpanel").classList.remove("open");
+  $("benchpanel").classList.remove("open");
+  $("sellpanel").classList.remove("open"); $("benchpanel").classList.remove("open");
   renderSubList();
   $("subpanel").classList.add("open");
   beep(760, 0.1, "sine", 0.045, 240);
@@ -7130,6 +7469,18 @@ $("subbtn").addEventListener("click", function () {
 $("subclose").addEventListener("click", function () {
   if (inputLocked()) return;
   $("subpanel").classList.remove("open");
+});
+$("benchbtn").addEventListener("click", function () {
+  if (state !== "upgrade" || inputLocked()) return;
+  $("sellpanel").classList.remove("open");
+  $("subpanel").classList.remove("open");
+  renderBench();
+  $("benchpanel").classList.add("open");
+  beep(820, 0.1, "sine", 0.045, 240);
+});
+$("benchclose").addEventListener("click", function () {
+  if (inputLocked()) return;
+  $("benchpanel").classList.remove("open");
 });
 
 /* 构筑梗名：按本局最突出的特征起名 */
@@ -7994,10 +8345,10 @@ function drawMinimap() {
     ctx.beginPath(); ctx.arc(mx + pt.x * sx, my + pt.y * sy, 4, 0, 6.283); ctx.stroke();
   });
   enemies.forEach(function (e) {
-    ctx.fillStyle = e.type === "treasure" ? "#e0aa4e" : e.type === "boss" ? "#8e3324" : e.type === "bomber" ? "#a83a26" :
+    ctx.fillStyle = e.type === "treasure" || e.type === "thief" ? "#e0aa4e" : e.type === "boss" ? "#8e3324" : e.type === "bomber" ? "#a83a26" :
       e.type === "helmet" ? "#c99a34" : (e.type === "splitter" || e.type === "mini") ? "#9684ae" :
       (e.type === "tank" ? "#b06a38" : "#b06a7a");
-    ctx.beginPath(); ctx.arc(mx + e.x * sx, my + e.y * sy, e.type === "boss" ? 5 : e.type === "treasure" ? 4.6 : 3.2, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.arc(mx + e.x * sx, my + e.y * sy, e.type === "boss" ? 5 : (e.type === "treasure" || e.type === "thief") ? 4.6 : 3.2, 0, 6.283); ctx.fill();
     ctx.strokeStyle = "rgba(43,30,18,.7)"; ctx.lineWidth = 0.9; ctx.stroke();
   });
   ctx.fillStyle = "#7a2e22";
@@ -8393,6 +8744,78 @@ function drawPlayer(now) {
     ctx.fillStyle = "#f4e9cb";
     ctx.beginPath(); ctx.arc(23.8, -15.6, 1.9, 0, 6.283); ctx.fill();
     ctx.save(); ctx.translate(6, -4); ctx.rotate(0.5); drawWeaponFx(26, now); ctx.restore();
+  } else if (form.id === "charge") {
+    /* 蓄力重炮：粗炮管+压力罐+压力表，蓄力时炮口光球长大、满蓄抖动 */
+    var cf2 = chargeFracNow();
+    var shake2 = cf2 >= 1 ? Math.sin(now / 28) * 1.6 : cf2 * Math.sin(now / 60) * 0.7;
+    ctx.translate(shake2, shake2 * 0.6);
+    ctx.rotate(-windup * 0.2 - cf2 * 0.05);
+    if (fxAll.multi) { /* 数量多：并联炮管残影 */
+      ctx.save(); ctx.globalAlpha *= 0.3; ctx.translate(-2, -9);
+      ctx.fillStyle = "#5a5a52";
+      inkPolyPath([[0, -4], [38, -5], [38, 3], [0, 4]], 251, 1); ctx.fill();
+      ctx.restore();
+      ctx.save(); ctx.globalAlpha *= 0.2; ctx.translate(-3, 9);
+      ctx.fillStyle = "#5a5a52";
+      inkPolyPath([[0, -4], [38, -5], [38, 3], [0, 4]], 252, 1); ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle = "#6e4f30"; /* 木托 */
+    inkPolyPath([[-6, 5], [12, 3.4], [12, 10], [-4, 12]], 253, 1); ctx.fill(); inkStroke(2.1);
+    ctx.fillStyle = "#7a4a34"; /* 压力罐 */
+    inkEllipsePath(9, -8.6, 10.5, 6.4, 254, 1.1); ctx.fill(); inkStroke(2.3);
+    hatch(9, -7, 7.6, 3.6, 4, 0.4);
+    ctx.strokeStyle = "#4a3823"; ctx.lineWidth = 2.6; ctx.lineCap = "round"; /* 输气管 */
+    ctx.beginPath(); ctx.moveTo(15, -6); ctx.quadraticCurveTo(21, -2, 25, -1); ctx.stroke();
+    ctx.fillStyle = "#40382c"; /* 粗炮管 */
+    inkPolyPath([[-2, -6.4], [40, -7.6], [40, 4.6], [-2, 6.4]], 255, 1.2); ctx.fill(); inkStroke(2.7);
+    hatch(19, -1, 15, 5.4, 5, 0.42);
+    ctx.fillStyle = "#625e52"; /* 炮口环 */
+    inkPolyPath([[40, -9.6], [47, -10.6], [47, 7.6], [40, 6.6]], 256, 1.1); ctx.fill(); inkStroke(2.5);
+    ctx.fillStyle = "#100b05";
+    ctx.beginPath(); ctx.ellipse(47, -1.5, 2.8, 8.6, 0, 0, 6.283); ctx.fill();
+    /* 压力表：指针随蓄力走，满蓄进红区 */
+    ctx.fillStyle = "#f4e9cb";
+    inkEllipsePath(7, 1.6, 6.2, 6.2, 257, 0.9); ctx.fill(); inkStroke(2);
+    ctx.strokeStyle = "#a83a26"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(7, 1.6, 4.6, -0.5, 0.55); ctx.stroke();
+    var needleA = -2.25 + cf2 * 2.9;
+    ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(7, 1.6);
+    ctx.lineTo(7 + Math.cos(needleA) * 4.6, 1.6 + Math.sin(needleA) * 4.6); ctx.stroke();
+    drawWeaponFx(44, now);
+    if (charging) { /* 炮口蓄力光球 + 收束墨线 */
+      var orbR = 3 + cf2 * 10.5 + Math.sin(now / 70) * (0.6 + cf2);
+      var og = ctx.createRadialGradient(50, -1.5, 1, 50, -1.5, orbR * 2.1);
+      og.addColorStop(0, "rgba(244,220,150," + (0.55 + 0.4 * cf2) + ")");
+      og.addColorStop(0.55, "rgba(224,150,60," + (0.4 + 0.35 * cf2) + ")");
+      og.addColorStop(1, "rgba(200,90,40,0)");
+      ctx.fillStyle = og;
+      ctx.beginPath(); ctx.arc(50, -1.5, orbR * 2.1, 0, 6.283); ctx.fill();
+      ctx.fillStyle = cf2 >= 1 ? "#f6e3ae" : "#e0aa4e";
+      inkEllipsePath(50, -1.5, orbR * 0.62, orbR * 0.62, 258 + Math.floor(now / 90), 1.6);
+      ctx.fill(); inkStroke(2, "#7a2e22");
+      ctx.strokeStyle = "rgba(122,46,34," + (0.35 + 0.45 * cf2) + ")"; ctx.lineWidth = 1.8; ctx.lineCap = "round";
+      for (var ci2 = 0; ci2 < 5; ci2++) {
+        var ca2 = ci2 / 5 * 6.283 + now / 300;
+        ctx.beginPath();
+        ctx.moveTo(50 + Math.cos(ca2) * (orbR + 9), -1.5 + Math.sin(ca2) * (orbR + 9));
+        ctx.lineTo(50 + Math.cos(ca2) * (orbR + 2.5), -1.5 + Math.sin(ca2) * (orbR + 2.5));
+        ctx.stroke();
+      }
+      /* 蓄力条（头顶） */
+      ctx.fillStyle = "rgba(239,227,194,.95)";
+      inkRectPath(-24, -34, 48, 7, 259, 0.9); ctx.fill(); inkStroke(1.8);
+      ctx.fillStyle = cf2 >= 1 ? "#a83a26" : "#c99a34";
+      ctx.fillRect(-22.4, -32.4, 44.8 * cf2, 3.8);
+    }
+    if (attacking() && cdFrac > 0.78) { /* 开炮火光 */
+      ctx.save(); ctx.globalAlpha *= easeOutCubic((cdFrac - 0.78) / 0.22);
+      ctx.fillStyle = "#e0aa4e";
+      inkPolyPath([[48, -1.5], [66, -11], [61, -2], [74, -0.6], [61, 1.6], [66, 9], [48, 2.6]], 260, 1.4);
+      ctx.fill(); inkStroke(2);
+      ctx.restore();
+    }
   }
   ctx.restore();
   if (subForm && state !== "menu") {
@@ -8575,7 +8998,7 @@ function drawDanmakuShield(now) {
 function drawEnemy(e, now) {
   /* 剪影优先：每种怪一个主导形状+一个识别件，纯黑也认得出；头占大比、火柴肢、空洞大眼 */
   var TOP_OFF = { chaser: 62, shooter: 56, tank: 66, bomber: 50, helmet: 58, splitter: 56,
-    mini: 38, treasure: 62, meeting: 60, kpi: 70, boss: 122 };
+    mini: 38, treasure: 62, thief: 58, meeting: 60, kpi: 70, boss: 122 };
   var topOff = (TOP_OFF[e.type] || e.r + 20) * (e.r / (ENEMY_TYPES[e.type] ? ENEMY_TYPES[e.type].r : e.r));
   shadow(e.x, e.y + 6, e.r * 1.12);
   if (theme.id === "lava" && e.type !== "boss") {
@@ -8928,6 +9351,59 @@ function drawEnemy(e, now) {
     inkLinePath(22.2, headY - 4.6, 16.8, headY - 2.8, seed + 14, 0.7); ctx.stroke();
     ctx.beginPath(); ctx.arc(13.4, headY + 8.6, 4, 3.5, 5.9); ctx.stroke(); /* 咬牙 */
     stickLimb(-14, -4, -23, 6 + Math.sin(now / 220 + e.id) * 3, -3.4, 4.2, flash ? FL : "#6e5a26", seed + 15);
+  } else if (e.type === "thief") {
+    /* 摸鱼贼：兜帽面罩+背上钱袋，偷完抱着钱袋狂奔 */
+    var thiefRun = Math.sin(now / 85 + e.id) * (e.fleeing ? 9 : 6);
+    stickLimb(-6, 8, -8 + thiefRun, 23, -3, 4.4, flash ? FL : "#3c3a34", seed + 1);
+    stickLimb(6, 8, 8 - thiefRun, 23, 3, 4.4, flash ? FL : "#3c3a34", seed + 3);
+    feet(-8 + thiefRun, 23.6, 1); feet(8 - thiefRun, 23.6, 1);
+    /* 钱袋背在身后，偷到钱后鼓起来 */
+    var bagS = e.stolen > 0 ? 1.3 : 0.9;
+    ctx.save(); ctx.translate(-17, -8 + Math.sin(now / 120 + e.id) * 2); ctx.scale(bagS, bagS);
+    ctx.fillStyle = flash ? FL : "#8a7a4a";
+    inkPolyPath([[-3, -11], [3, -11], [9, -2], [7, 10], [-7, 10], [-9, -2]], seed + 5, 1.2);
+    ctx.fill(); inkStroke(2.3);
+    ctx.strokeStyle = "#7a2e22"; ctx.lineWidth = 2.6; ctx.lineCap = "round";
+    inkLinePath(-4.4, -10.4, 4.4, -10.4, seed + 6, 0.8); ctx.stroke();
+    ctx.fillStyle = "#5e4a1e"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("¥", 0, 2);
+    ctx.restore();
+    /* 瘦身斗篷 */
+    ctx.fillStyle = flash ? FL : "#4c5548";
+    inkPolyPath([[-11, -24], [11, -24], [14, 12], [5, 7], [0, 13], [-5, 7], [-14, 12]], seed + 7, 1.5);
+    ctx.fill(); inkStroke(2.7);
+    hatch(0, 0, 9, 11, 5, 0.34);
+    /* 手臂：没偷时伸向玩家钱包，偷完抱紧钱袋 */
+    if (e.fleeing) {
+      stickLimb(9, -16, -8, -4, -5, 4.4, flash ? FL : "#424a3e", seed + 9);
+      stickLimb(-9, -16, -14, -2, -4, 4.4, flash ? FL : "#424a3e", seed + 11);
+    } else {
+      var grab = Math.sin(now / 150 + e.id) * 3;
+      stickLimb(9, -16, 24, -6 + grab, 4, 4.4, flash ? FL : "#424a3e", seed + 9);
+      stickLimb(-9, -16, -19, 2 - grab, -4, 4.4, flash ? FL : "#424a3e", seed + 11);
+      ctx.fillStyle = flash ? FL : "#e0caa2";
+      inkEllipsePath(25, -6 + grab, 4.4, 4.8, seed + 13, 0.9); ctx.fill(); inkStroke(1.9);
+    }
+    /* 兜帽大头 + 面罩，只露空洞大眼 */
+    ctx.fillStyle = flash ? FL : "#5c6656";
+    inkPolyPath([[0, -56 + bobY], [13, -48 + bobY], [15, -30 + bobY], [8, -21 + bobY],
+      [-8, -21 + bobY], [-15, -30 + bobY], [-13, -48 + bobY]], seed + 15, 1.6);
+    ctx.fill(); inkStroke(2.9);
+    ctx.fillStyle = flash ? FL : "#e8d0a8";
+    inkEllipsePath(0, -36 + bobY, 10.6, 11.4, seed + 17, 1.3); ctx.fill(); inkStroke(2.4);
+    eyes2(0, -40, 5, 4.2, 5.2);
+    ctx.fillStyle = flash ? FL : "#33302a"; /* 面罩 */
+    inkPolyPath([[-10.4, -33 + bobY], [10.4, -33 + bobY], [8.6, -24.6 + bobY], [-8.6, -24.6 + bobY]], seed + 19, 1.1);
+    ctx.fill(); inkStroke(2.1);
+    ctx.strokeStyle = "rgba(244,233,203,.55)"; ctx.lineWidth = 1.6;
+    inkLinePath(-7, -29.4 + bobY, 7, -29.4 + bobY, seed + 21, 0.8); ctx.stroke();
+    if (e.fleeing && e.stolen > 0) { /* 头顶赃款标记 */
+      ctx.fillStyle = "#e0aa4e";
+      inkEllipsePath(15, -52 + Math.sin(now / 160 + e.id) * 2.4, 6.4, 6.4, seed + 23, 0.9);
+      ctx.fill(); inkStroke(1.8);
+      ctx.fillStyle = "#7a5a1e"; ctx.font = "bold 8.6px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("¥", 15, -51.4 + Math.sin(now / 160 + e.id) * 2.4);
+    }
   } else if (e.type === "treasure") {
     /* 宝箱怪：长腿宝箱，箱盖开合，舌头外吐 */
     var run = Math.sin(now / 90 + e.id) * 8;
@@ -9071,7 +9547,7 @@ function drawEnemy(e, now) {
   ctx.restore();
 
   /* 血条：羊皮纸槽+墨线，位置随剪影高度 */
-  if (e.type !== "boss" && (e.hp < e.maxhp || e.type === "treasure")) {
+  if (e.type !== "boss" && (e.hp < e.maxhp || e.type === "treasure" || (e.type === "thief" && e.fleeing))) {
     var bw = Math.max(40, e.r * 2.1);
     ctx.fillStyle = "rgba(239,227,194,.94)";
     inkRectPath(e.x - bw / 2, e.y - topOff - 15, bw, 7.6, e.id * 3.7, 0.9); ctx.fill(); inkStroke(1.8);
@@ -9177,7 +9653,7 @@ function drawProjectile(p) {
       var tf = ti / p.trail.length;
       ctx.globalAlpha = tf * (p.kind === "melee" ? 0.3 : 0.45);
       ctx.strokeStyle = p.elem ? ELEM_INFO[p.elem].color : (p.kind === "melee" ? "#54626b" : (p.forceCrit ? "#8e3324" : "#7a5a2e"));
-      ctx.lineWidth = (p.kind === "melee" ? 13 : 4.6) * tf;
+      ctx.lineWidth = (p.kind === "melee" ? 13 : p.kind === "charge" ? 8.5 : 4.6) * tf;
       ctx.beginPath();
       ctx.moveTo(p.trail[ti - 1].x, p.trail[ti - 1].y);
       ctx.lineTo(p.trail[ti].x, p.trail[ti].y);
@@ -9213,6 +9689,30 @@ function drawProjectile(p) {
     ctx.beginPath(); ctx.arc(-8, 0, arcR, -1.15, 1.15); ctx.stroke();
     ctx.strokeStyle = "rgba(244,233,203,.95)"; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(-8, 0, arcR, -0.95, 0.95); ctx.stroke();
+    ctx.restore();
+    return;
+  }
+  if (p.kind === "charge") {
+    /* 重炮弹：带尾翼的炮弹，满蓄发金光 */
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.angle);
+    var sr2 = p.r;
+    ctx.fillStyle = p.fullCharge ? "rgba(224,170,78,.4)" : "rgba(122,90,46,.3)";
+    ctx.beginPath(); ctx.arc(0, 0, sr2 * 2, 0, 6.283); ctx.fill();
+    ctx.fillStyle = "#6e4a30"; /* 尾翼 */
+    inkPolyPath([[-sr2 * 1.15, -2], [-sr2 * 1.9, -sr2 * 0.95], [-sr2 * 1.55, 0]], p.x * 0.17, 0.8);
+    ctx.fill(); inkStroke(1.7);
+    inkPolyPath([[-sr2 * 1.15, 2], [-sr2 * 1.9, sr2 * 0.95], [-sr2 * 1.55, 0]], p.x * 0.19, 0.8);
+    ctx.fill(); inkStroke(1.7);
+    ctx.fillStyle = p.elem ? ELEM_INFO[p.elem].color : (p.fullCharge ? "#a87c1e" : "#40382c");
+    inkPolyPath([[-sr2 * 1.25, -sr2 * 0.72], [sr2 * 0.55, -sr2 * 0.8], [sr2 * 1.45, 0],
+      [sr2 * 0.55, sr2 * 0.8], [-sr2 * 1.25, sr2 * 0.72]], p.x * 0.23, 1);
+    ctx.fill(); inkStroke(2);
+    ctx.fillStyle = "rgba(244,233,203,.9)";
+    ctx.beginPath(); ctx.ellipse(sr2 * 0.1, -sr2 * 0.34, sr2 * 0.42, sr2 * 0.2, -0.2, 0, 6.283); ctx.fill();
+    if (p.fullCharge) {
+      ctx.strokeStyle = "rgba(246,227,174,.95)"; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+      inkLinePath(-sr2 * 0.7, -sr2 * 0.5, sr2 * 0.9, -sr2 * 0.28, p.x * 0.29, 1.2); ctx.stroke();
+    }
     ctx.restore();
     return;
   }
@@ -9525,6 +10025,7 @@ function toMenu() {
   comboStacks = 0; comboTimer = 0; focusT = 0; bloodStacks = 0; bloodTimer = 0;
   thornsCd = 0; reapCd = 0; boomerangs = [];
   attackChain = { form: null, cont: null, hit: null, trig: null }; chainSeen = {};
+  chainBag = []; chainOrder = ["hit", "cont", "trig"]; charging = false; chargeT = 0;
   highlights = freshHighlights();
   $("subpanel").classList.remove("open");
   lockedId = null; koiFree = false; currentPicks = []; upgradeMode = "free";

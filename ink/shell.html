@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>一笔勾销 · 夜班档案室</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#131514;color:#281d18;font:24px "Microsoft YaHei",sans-serif;overflow:hidden}
+#stage{width:1280px;height:720px;position:absolute;left:50%;top:50%;overflow:hidden;transform-origin:center;background:#dabb8e;isolation:isolate}
+canvas,#floor,#cover,#panel,#hud,#touch{position:absolute;inset:0;width:100%;height:100%}
+#hud,#touch{pointer-events:none}#hud button,#touch button{pointer-events:auto}
+#panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#1b18169e}
+[hidden]{display:none!important}
+#cover{object-fit:cover;z-index:-1}#floor{z-index:-2}
+#panel.home{justify-content:space-between;padding:104px 0 73px;background:transparent}
+.hero{text-align:center;transform:rotate(-3deg);padding-left:12px}
+.hero h1{font:900 100px/1.07 KaiTi,STKaiti,serif;letter-spacing:6px;text-shadow:2px 3px #ffe8b0,0 0 12px #ffe6ac,0 0 24px #f9dca9;margin:0;color:#221d1b}
+.hero b{font:900 24px/1.4 KaiTi,serif;letter-spacing:8px;color:#933524}
+.seal{display:inline-block;vertical-align:top;margin:18px 0 0 -6px;padding:5px 3px;border:4px double #8c211c;font:900 21px/1 KaiTi;letter-spacing:0;color:#8c211c;transform:rotate(9deg)}
+.row{display:flex;gap:19px;justify-content:center;align-items:center}
+button,.tag{border:3px solid #251c16;background:#f6e0b5;color:#271d18;box-shadow:inset 0 0 0 2px #ffffff48,0 5px 0 #231b16;border-radius:5px 12px 6px 9px;padding:13px 24px;font:bold 23px/1.2 "Microsoft YaHei",sans-serif;cursor:pointer;transition:transform .1s}
+button:hover,button:focus-visible{transform:translateY(-4px);background:#fff0ca;outline:3px solid #d5974b}
+button:active{transform:translateY(4px);box-shadow:none}
+.primary,.primary:hover{background:#9e3023;color:#fff2cc;padding:15px 46px;font-size:29px}
+.dark,.dark:hover{background:#243837;color:#fff0cc}
+.home .row{gap:25px}
+#mute{position:absolute;right:24px;top:19px;font-size:20px;padding:9px 16px}
+.paper{background:linear-gradient(110deg,#f8e8c8,#eed3a3);border:4px solid #241b16;outline:1px solid #765837;outline-offset:-11px;box-shadow:0 8px 0 #211914,0 16px 60px #19120e80;border-radius:17px 6px 15px 9px;min-width:750px;max-width:1170px;position:relative;padding:32px 45px 37px;text-align:center}
+h2,h3,p{margin:0}
+h2{font:900 50px/1.2 KaiTi,STKaiti,serif}
+h3{font:900 33px/1.25 KaiTi,STKaiti,serif}
+small,.minor{font-size:20px;line-height:1.55;color:#684632}
+.kicker{font:bold 20px/1.55 'Microsoft YaHei';color:#962f22;letter-spacing:4px;margin-bottom:5px}
+.sub{font-size:23px;line-height:1.5;margin:9px 0 14px}
+.tiles{display:flex;gap:16px;justify-content:center;align-items:stretch;margin:19px 0 23px}
+.card{width:310px;display:flex;flex-direction:column;align-items:center;gap:10px;justify-content:flex-start;padding:16px 18px 20px;background:#fff0cf}
+.card p{font-weight:500;line-height:1.5;font-size:22px}
+.card i,.chop{display:inline-block;font:bold 38px/1.22 KaiTi,serif;border:4px double;padding:1px 7px;transform:rotate(-6deg);color:#a63024;border-radius:6px}
+.card small{font-size:18px;font-weight:bold;color:#27706a;margin-top:auto}
+.card.selected{background:#f9d691;border-color:#932c20}
+.detail{max-width:950px;text-align:left;line-height:1.65;margin:18px auto;font-size:23px}
+.detail strong{color:#8e271d}
+.small{font-size:21px;padding:9px 14px}
+.ribbon{background:#d8b27655;padding:9px 16px;line-height:1.6;border-top:1px solid #967549;border-bottom:1px solid #967549;margin:12px 0 17px;font-size:21px}
+#hud{display:flex;justify-content:space-between;align-items:flex-start;padding:12px 25px}
+#hud button{min-width:65px;padding:10px 18px}
+#stats,.clock,#marks{border:2px solid #1c1917;background:#25241ff2;color:#ffedc5;box-shadow:0 3px 0 #0f0b09a0;border-radius:5px 10px 8px 6px;padding:9px 16px;font-size:21px;font-weight:bold;line-height:1.25}
+.clock{position:absolute;top:12px;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+#marks{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:20px;max-width:735px;white-space:nowrap}
+#marks.lit{background:#982f21}
+#stats em{font-style:normal;color:#ffaf82}
+#touch button{position:absolute;border-radius:50%;color:#ffebc4;background:#962e20ec;right:50px;bottom:42px;width:133px;height:133px;outline:2px dashed #ffe1aa;outline-offset:-10px;font:900 32px KaiTi,serif;padding:0}
+#touch #dash{right:202px;bottom:46px;background:#263c3de8;width:89px;height:89px;font-size:25px}
+#pad{position:absolute;bottom:38px;left:53px;border-radius:50%;width:160px;height:160px;background:#28201e55;border:3px solid #fce1b5;box-shadow:0 0 0 3px #261b16ac}
+#knob{position:absolute;left:43px;top:43px;border-radius:50%;width:68px;height:68px;background:#f8e4bad9;border:3px solid #352822}
+#pad,#knob{pointer-events:none}
+#tap{font-weight:900}
+#again{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);padding:7px 19px;font-size:20px}
+#again:hover{transform:translateX(-50%) translateY(-2px)}
+#touch button:active{transform:scale(.95)}
+#touch button:hover{outline-offset:-10px}
+#panel .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px auto}
+.tile{font-size:20px;background:#ddbe8a70;padding:11px 14px;text-align:left;line-height:1.5;border-left:4px solid #973728;max-width:300px}
+.tile b{display:block}
+</style></head>
+<body><main id="stage">
+<img id="floor" src="#floor#" alt=""><img id="cover" src="#title#" alt="">
+<canvas width="1280" height="720" id="game"></canvas>
+<div id="hud" hidden><div id="stats"></div><div class="clock"></div><div class="row"><button id="list">改招</button><button aria-label="暂停" id="pause">Ⅱ</button></div><div id="marks"></div></div>
+<div id="touch" hidden><div id="pad"><div id="knob"></div></div><button id="dash">闪</button><button id="tap">牵线</button></div>
+<section id="panel"></section>
+</main><script>
+'use strict';
+/*CODE*/
+</script></body></html>

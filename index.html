@@ -1616,6 +1616,11 @@
   #energybar{background:#2c2114;border:2.5px solid #0d0905;border-radius:4px 10px 5px 9px/9px 5px 10px 4px;box-shadow:inset 0 0 8px rgba(0,0,0,.65)}
   #energyfill{background:linear-gradient(90deg,#4f7a3a,#8aa86e)}
   #energywrap.low #energyfill{background:linear-gradient(90deg,#a83a26,#d86a4a)}
+  button.confirm-arm{background:#a83a26 !important;color:#f4e9cb !important}
+  #hpwrap.low #hptext{color:#ff7a59}
+  #hpwrap.low #hpfill{animation:hplowpulse .7s ease-in-out infinite alternate}
+  @keyframes hplowpulse{from{filter:brightness(.75)}to{filter:brightness(1.45)}}
+  @media (prefers-reduced-motion: reduce){#hpwrap.low #hpfill{animation:none}}
   .overlay .sub{color:#f4e9cb;font-weight:600;text-shadow:1.5px 1.5px 0 rgba(13,9,5,.9)}
   .overlay .sub b{color:#ffd166}
   #metaline{color:#ffd166;text-shadow:1.5px 1.5px 0 #0d0905}
@@ -2142,14 +2147,15 @@
         <button class="bigbtn ghost lock-exempt" id="quitbtn" type="button">重开一局（回主菜单）</button>
         <button class="bigbtn ghost" id="pauselawbtn" type="button">⚖ 修订/废除法则</button>
       </div>
-      <div id="pauseformula"></div>
-      <div id="pausebuild" aria-label="本局构筑，点任意一项看具体效果"></div>
       <div class="pause-settings" style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
         <button class="hbtn" id="shakebtn" type="button">震屏：弱</button>
         <button class="hbtn" id="vibbtn" type="button">振动：开</button>
         <button class="hbtn" id="flashbtn" type="button">闪光：正常</button>
+        <button class="hbtn" id="hitstopbtn" type="button">顿帧：开</button>
         <button class="hbtn" id="pauselayoutbtn" type="button">按键布局</button>
       </div>
+      <div id="pauseformula"></div>
+      <div id="pausebuild" aria-label="本局构筑，点任意一项看具体效果"></div>
     </div>
 
     <div id="buildpanel" role="dialog" aria-modal="true" aria-label="构筑全览">
@@ -2301,8 +2307,9 @@ function beep(freq, dur, type, vol, slide) {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === "suspended") audioCtx.resume();
     var o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = type || "square"; o.frequency.value = freq;
-    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), audioCtx.currentTime + dur);
+    var pf = freq * rand(0.975, 1.025); /* 音高微变 ±2.5%：同类音效不单调，旋律不跑调 */
+    o.type = type || "square"; o.frequency.value = pf;
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, pf + slide), audioCtx.currentTime + dur);
     g.gain.setValueAtTime(vol || 0.05, audioCtx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
     o.connect(g); g.connect(audioCtx.destination);
@@ -2329,8 +2336,9 @@ function tone(f0, f1, dur, type, vol, delay) {
     var t0 = audioCtx.currentTime + (delay || 0);
     var o = audioCtx.createOscillator(), g = audioCtx.createGain();
     o.type = type || "sine";
-    o.frequency.setValueAtTime(Math.max(30, f0), t0);
-    o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t0 + dur);
+    var pv = rand(0.94, 1.06); /* 音高随机 ±6%：攻击/模块音每发都略不同 */
+    o.frequency.setValueAtTime(Math.max(30, f0 * pv), t0);
+    o.frequency.exponentialRampToValueAtTime(Math.max(30, f1 * pv), t0 + dur);
     g.gain.setValueAtTime(vol || 0.05, t0);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     o.connect(g); g.connect(audioCtx.destination);
@@ -2348,8 +2356,9 @@ function noiseSfx(dur, vol, fType, f0, f1, delay) {
     var t0 = audioCtx.currentTime + (delay || 0);
     var src = audioCtx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
     var flt = audioCtx.createBiquadFilter(); flt.type = fType || "lowpass";
-    flt.frequency.setValueAtTime(f0, t0);
-    flt.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t0 + dur);
+    var nv = rand(0.9, 1.1);
+    flt.frequency.setValueAtTime(f0 * nv, t0);
+    flt.frequency.exponentialRampToValueAtTime(Math.max(40, f1 * nv), t0 + dur);
     var g = audioCtx.createGain();
     g.gain.setValueAtTime(vol, t0);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
@@ -2388,11 +2397,30 @@ function moduleSfx(kind) {
   else if (kind === "ignite") { noiseSfx(0.2, 0.06, "bandpass", 600, 1800); }
 }
 /* ---- BGM：步进音序器，Am-F-C-G 循环 ---- */
-var bgmOn = true, bgmTimer = null, bgmStep = 0, bgmNextAt = 0, bgmGain = null;
+var bgmOn = true, bgmTimer = null, bgmStep = 0, bgmNextAt = 0, bgmGain = null, bgmDuckGain = null;
+/* 动态分层（audio-design）：0 菜单 / 1 稀疏（贝斯+琶音）/ 2 密集（+踩镲+八度贝斯）/
+   3 Boss 或怪潮（+底鼓+十六分踩镲）。层随同屏怪密度进出，不只看波次类型。 */
 function bgmIntensity() {
-  if (typeof state !== "undefined" && state === "playing" && theme && theme.id === "boss") return 2;
-  if (typeof state !== "undefined" && (state === "playing" || state === "settling")) return 1;
-  return 0;
+  if (typeof state === "undefined" || (state !== "playing" && state !== "settling")) return 0;
+  if (theme && theme.id === "boss") return 3;
+  var density = (typeof enemies !== "undefined" ? enemies.length : 0) +
+    (typeof portals !== "undefined" ? portals.length : 0);
+  var hasElite = typeof enemies !== "undefined" && enemies.some(function (e) { return e.elite && e.hp > 0; });
+  if (density >= 15) return 3;
+  if (density >= 6 || hasElite) return 2;
+  return 1;
+}
+/* Ducking：大事件时 BGM 自动压低再缓升，走独立 duck 总线，不覆盖玩家音量设置 */
+function duckBgm(depth, dur) {
+  if (!audioCtx || !bgmDuckGain) return;
+  try {
+    var t = audioCtx.currentTime;
+    var g = bgmDuckGain.gain;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(Math.max(0.05, g.value), t);
+    g.linearRampToValueAtTime(Math.max(0.05, depth), t + 0.03);
+    g.linearRampToValueAtTime(1, t + 0.03 + (dur || 0.35));
+  } catch (e) {}
 }
 function bgmNote(freq, t0, dur, type, vol) {
   var o = audioCtx.createOscillator(), g = audioCtx.createGain();
@@ -2405,7 +2433,8 @@ function bgmNote(freq, t0, dur, type, vol) {
 function bgmTick() {
   if (!bgmOn || !audioCtx || !bgmGain) return;
   var inten = bgmIntensity();
-  var bpm = inten === 2 ? 154 : inten === 1 ? 132 : 96;
+  var isBoss = theme && theme.id === "boss" && state === "playing";
+  var bpm = isBoss ? 154 : inten >= 1 ? 132 : 96; /* 速度只随场景，层随密度，避免节拍漂移 */
   var spb = 60 / bpm / 2; /* 八分音符 */
   var roots = [110, 87.31, 130.81, 98];
   var semis = [0, 3, 7, 12, 15, 12, 7, 3];
@@ -2417,8 +2446,10 @@ function bgmTick() {
       var semi = semis[Math.floor(step / 2) % 8];
       bgmNote(root * 4 * Math.pow(2, semi / 12), t0, spb * 1.7, "triangle", inten === 0 ? 0.026 : 0.038);
     }
-    if (inten === 2 && s16 % 2 === 1) bgmNote(6200, t0, 0.03, "square", 0.011); /* Boss 鼓点 */
-    if (inten === 2 && s16 % 8 === 0) bgmNote(root / 2, t0, spb * 3, "sine", 0.11);
+    if (inten >= 2 && s16 % 2 === 1) bgmNote(6200, t0, 0.03, "square", inten >= 3 ? 0.014 : 0.009); /* 踩镲层：怪密了才进 */
+    if (inten >= 2 && s16 % 8 === 4) bgmNote(root * 2, t0, spb * 1.4, "triangle", 0.045); /* 八度贝斯层 */
+    if (inten >= 3 && s16 % 4 === 0) bgmNote(root / 2, t0, spb * 1.6, "sine", 0.13); /* 底鼓层：Boss/怪潮 */
+    if (inten >= 3 && s16 % 2 === 0) bgmNote(8400, t0, 0.02, "square", 0.007); /* 十六分细镲 */
     bgmNextAt += spb; bgmStep++;
   }
 }
@@ -2426,7 +2457,8 @@ function startBgm() {
   if (bgmTimer || !bgmOn || !ensureAudio()) return;
   if (!bgmGain) {
     bgmGain = audioCtx.createGain(); bgmGain.gain.value = 0.55;
-    bgmGain.connect(audioCtx.destination);
+    bgmDuckGain = audioCtx.createGain(); bgmDuckGain.gain.value = 1;
+    bgmGain.connect(bgmDuckGain); bgmDuckGain.connect(audioCtx.destination);
   }
   bgmNextAt = audioCtx.currentTime + 0.06;
   bgmTimer = setInterval(bgmTick, 120);
@@ -2897,7 +2929,7 @@ function noteComboKill(en) {
         "「" + c.name + "」联动击杀 " + EVO_GOAL + " 达成：伤害 +12%、精力回充 +20%，武器外观升级。这把武器有名字了。");
       burst(player.x, player.y - 20, "#ffd166", 40, 320);
       particles.push({ ring: true, x: player.x, y: player.y - 14, r: 10, maxR: 150, t: 0, life: 0.55, color: "#e0aa4e", vx: 0, vy: 0 });
-      triggerHitstop(0.12); vibrate(30);
+      feedback("large", player.x, player.y - 20, "#ffd166", { parts: 0, stop: 0.12 }); vibrate(30); /* 进化 large */
       beep(660, 0.2, "triangle", 0.07, 330);
       setTimeout(function () { beep(990, 0.22, "triangle", 0.07, 330); }, 130);
       setTimeout(function () { beep(1320, 0.3, "triangle", 0.07, 440); }, 260);
@@ -3344,7 +3376,9 @@ function waveDuration() { return durationFor(room, theme ? theme.id : "entrance"
 function endlessLevel() { return endless ? Math.max(0, room - 5) : 0; }
 var room = 1, kills = 0, gold = 0, playTime = 0;
 var atkCd = 0, atkBuffer = 0, bananaCd = 0, orbitAngle = 0, hotpotAngle = 0, loadingAngle = 0;
-var trauma = 0, hitFlash = 0, hitstopUntil = 0, shakeMul = 0.45, reduceFlash = false, winTimer = -1, bossRef = null, eid = 1;
+var pendingShots = []; /* 接触帧队列：预备阶段先演动画，剑气在接触帧才离手 */
+var trauma = 0, hitFlash = 0, hitstopUntil = 0, shakeMul = 0.45, reduceFlash = false, hitstopOn = true, winTimer = -1, bossRef = null, eid = 1;
+var fxFlash = 0, fxFlashColor = "#ffd9a0"; /* feedback 闪光通道（与受伤红晕 hitFlash 分开） */
 var obstacles = []; // {fx,fy,fw,fh} 相对坐标
 var keys = {}, joyVec = { x: 0, y: 0 };
 var atkKey = false, atkMouse = false, atkTouch = false;
@@ -3358,12 +3392,14 @@ function orbitRadius() { return 94 + 14 * (S ? S.homing : 0) + 12 * (S ? S.guide
 /* 顿帧单一 timeScale 管理者：重叠命中取最长截止，结束后恢复 1.0，绝不加速 */
 var lastHitstopAt = -1e9;
 function triggerHitstop(sec, force) {
-  /* 全局冷却 250ms + 普通最长 40ms：后期高频触发绝不叠成卡顿。
-     force 只给里程碑（共鸣/连杀清场）慢镜，最长 150ms。 */
+  /* 顿帧只由 feedback(tier) 调用（large 内部 force）。
+     medium 全局冷却 300ms + 最长 60ms：高频暴击/爆炸绝不叠成卡顿；
+     large 绕过冷却（共鸣/进化/Boss 本就稀有），最长 150ms。暂停菜单可关。 */
+  if (!hitstopOn) return;
   var now = performance.now();
-  if (now - lastHitstopAt < 250) return;
+  if (!force && now - lastHitstopAt < 300) return;
   lastHitstopAt = now;
-  hitstopUntil = Math.max(hitstopUntil, now + Math.min(sec, force ? 0.15 : 0.04) * 1000);
+  hitstopUntil = Math.max(hitstopUntil, now + Math.min(sec, force ? 0.15 : 0.06) * 1000);
 }
 function currentTimeScale() {
   var now = performance.now();
@@ -3382,32 +3418,51 @@ function vibrate(ms) {
   lastVibAt = now;
   try { navigator.vibrate(Math.min(30, ms || 20)); } catch (e) { /* 不支持就算了 */ }
 }
-/* 反馈档位统一入口：small 金币/UI / medium 普通命中·爆炸·普通击杀 /
-   crit 暴击（粒子多一点，震屏只给一点点，暴击叠高了也不会一直抖）/
-   large 只留受伤·精英/Boss 击杀等大事件 */
-var lastHitShakeAt = -1e9;
-function feedback(tier, x, y, color) {
-  /* 普通攻击不震不顿；暴击只给一点点；只有大事件（受伤/Boss/大爆）小震 */
-  var cfg = tier === "large" ? { trauma: 0.22, stop: 0.04, parts: 22, spd: 300 }
-    : tier === "crit" ? { trauma: 0.04, stop: 0.025, parts: 12, spd: 260 }
-    : tier === "medium" ? { trauma: 0, stop: 0, parts: 6, spd: 200 }
-    : { trauma: 0, stop: 0, parts: 3, spd: 120 };
-  if (tier === "crit") {
-    var nowMs = performance.now();
-    if (nowMs - lastHitShakeAt >= 300) {
+/* ================= v26 按已安装游戏 skill 自查自改 =================
+   game-feel 分级 / 战斗动画三阶段 / game-ui-ux / audio-design 分层+ducking /
+   level-design 节奏曲线。改前问题与改法见提交报告。 */
+/* 反馈档位统一入口 feedback(tier, x, y, color, opts)——所有打击感只走这里，
+   禁止散落的 trauma=/triggerHitstop 直写（game-feel：每事件一档，比例恒定）。
+   small  金币/UI/普通命中/普通击杀：无震无顿、少量粒子、tick 音
+   medium 暴击/精英命中/拾取/爆炸/连锁：小震、顿帧 50ms、闪光、BGM 轻压
+   large  共鸣/进化/Boss 击杀与阶段/大爆/玩家重伤：强震、顿帧 100ms、慢镜感、
+          闪光+墨圈、BGM 深压。普通事件禁止用 large。
+   opts 可覆盖单通道（parts/stop/trauma/flash/sound），仍是同一入口。
+   震屏/顿帧/闪光三开关在暂停菜单（shakeMul/hitstopOn/reduceFlash）。 */
+var FEEDBACK_TIERS = {
+  small:  { trauma: 0,    stop: 0,    parts: 3,  spd: 120, flash: 0 },
+  medium: { trauma: 0.16, stop: 0.05, parts: 10, spd: 240, flash: 0.05 },
+  large:  { trauma: 0.34, stop: 0.10, parts: 26, spd: 320, flash: 0.12 }
+};
+var lastHitShakeAt = -1e9, lastTickAt = -1e9;
+function feedback(tier, x, y, color, opts) {
+  opts = opts || {};
+  var cfg = FEEDBACK_TIERS[tier] || FEEDBACK_TIERS.small;
+  var nowMs = performance.now();
+  var tr = opts.trauma !== undefined ? opts.trauma : cfg.trauma;
+  if (tr > 0) {
+    /* medium 震屏节流 280ms：暴击连发只抖一下，不持续晃（旧投诉） */
+    if (tier !== "medium" || nowMs - lastHitShakeAt >= 280) {
       lastHitShakeAt = nowMs;
-      trauma = Math.min(0.18, trauma + cfg.trauma);
+      trauma = Math.min(0.45, trauma + tr);
     }
-  } else if (tier === "large") {
-    trauma = Math.min(0.45, trauma + cfg.trauma);
   }
-  if (cfg.stop > 0) triggerHitstop(cfg.stop);
+  var stop = opts.stop !== undefined ? opts.stop : cfg.stop;
+  if (stop > 0) triggerHitstop(stop, tier === "large");
+  var fl = opts.flash !== undefined ? opts.flash : cfg.flash;
+  if (fl > 0 && !reduceFlash) { fxFlash = Math.max(fxFlash, fl); fxFlashColor = color || "#ffd9a0"; }
+  if (tier === "medium") duckBgm(0.72, 0.22);
+  else if (tier === "large") duckBgm(0.42, 0.5);
   if (x !== undefined) {
-    var n = reduceFlash ? Math.ceil(cfg.parts / 2) : cfg.parts;
-    burst(x, y, color || "#ffd9a0", n, cfg.spd);
+    var n = opts.parts !== undefined ? opts.parts : cfg.parts;
+    if (reduceFlash) n = Math.ceil(n / 2);
+    if (n > 0) burst(x, y, color || "#ffd9a0", n, cfg.spd);
     if (tier === "large" && !reduceFlash) {
-      particles.push({ ring: true, x: x, y: y, r: 6, maxR: 64, t: 0, life: 0.3, color: color || "#ffd9a0", vx: 0, vy: 0 });
+      particles.push({ ring: true, x: x, y: y, r: 6, maxR: 72, t: 0, life: 0.32, color: color || "#ffd9a0", vx: 0, vy: 0 });
     }
+  } else if (tier === "small" && opts.sound !== false && nowMs - lastTickAt >= 60) {
+    lastTickAt = nowMs;
+    beep(880, 0.045, "sine", 0.028, 160); /* UI tick：按下即时有声 */
   }
 }
 
@@ -5241,15 +5296,25 @@ function pickSpawnType() {
   return "chaser";
 }
 function aliveCap() { return Math.round((theme.id === "boss" ? 7 + Math.min(6, endlessLevel()) : Math.min(34, 13 + room * 2)) * spawnMulNow()); }
+/* 每波节奏曲线：开场稀疏热身 -> 中段峰值 -> 尾段事件/精英 -> 喘息清场。
+   不是整波恒定间隔（flat pacing 会麻木），强度要有起伏。 */
+function wavePhase() {
+  if (theme.id === "boss" || theme.id === "shop") return "peak";
+  var frac = waveElapsed / Math.max(1, waveDuration());
+  return frac < 0.18 ? "opening" : frac < 0.62 ? "peak" : frac < 0.85 ? "event" : "breathing";
+}
 function spawnInterval() {
   var base = [1.9, 1.5, 1.22, 1.0, 4.4][clamp(room, 1, 5) - 1];
   if (theme.id === "elite") base *= 1.18;
   if (theme.id === "ice") base *= 1.06;
   if (endless) base *= Math.pow(0.94, endlessLevel()); /* 无尽刷怪越来越密 */
-  return base * rand(0.85, 1.15) / spawnMulNow();
+  var phaseMul = { opening: 1.45, peak: 0.82, event: 1.05, breathing: 1.9 }[wavePhase()];
+  return base * phaseMul * rand(0.85, 1.15) / spawnMulNow();
 }
 function spawnBatch() {
   if (theme.id === "boss") return Math.random() < 0.4 ? 2 : 1;
+  var phase = wavePhase();
+  if (phase === "opening" || phase === "breathing") return 1; /* 开场/喘息单只进场 */
   if (room === 1) return waveElapsed > 14 && Math.random() < 0.3 ? 2 : 1;
   if (room === 2) return Math.random() < 0.55 ? 2 : 1;
   if (room === 3) return Math.random() < 0.3 ? 3 : 2;
@@ -5259,7 +5324,12 @@ function queuePortal(type) {
   var p = type === "boss"
     ? { x: clamp(player.x + 640, 120, WORLD_W - 120), y: WORLD_H * 0.5 }
     : spawnPos();
-  portals.push({ x: p.x, y: p.y, type: type, t: type === "boss" ? 1.35 : 0.85, dur: type === "boss" ? 1.35 : 0.85 });
+  queuePortalAt(type, p.x, p.y, false);
+}
+/* 指定位置入场也走传送门预警（精英空降/宝箱怪不再凭空出现） */
+function queuePortalAt(type, x, y, forceElite) {
+  var dur = type === "boss" ? 1.35 : 0.85;
+  portals.push({ x: x, y: y, type: type, t: dur, dur: dur, forceElite: !!forceElite });
 }
 /* 每种地牢的障碍布局不同（横版坐标：左右拉开，中间留走位空间） */
 var OBSTACLE_TEMPLATES = {
@@ -5478,7 +5548,7 @@ function enterRoom(r, themeId) {
   document.body.classList.remove("settling");
   room = r;
   theme = THEMES[themeId] || THEMES.entrance;
-  enemies = []; projectiles = []; eprojectiles = []; peels = []; portals = []; coins = [];
+  enemies = []; projectiles = []; eprojectiles = []; peels = []; portals = []; coins = []; pendingShots = [];
   strikes = []; hazardCd = 0; strikeTimer = 1.8;
   bossRef = null; winTimer = -1;
   currentDoor = pendingDoor; pendingDoor = false; /* 地图上没有的门：这一波生效 */
@@ -5496,12 +5566,18 @@ function enterRoom(r, themeId) {
   burnZones = []; treasureSpawned = false;
   treasureAt = (theme.id === "shop" || theme.id === "boss") ? -1
     : (routeEventId === "treasure" ? waveTimeLeft * 0.3
-    : (Math.random() < 0.62 ? waveTimeLeft * rand(0.32, 0.55) : -1)); /* 宝箱怪：波中概率刷，贪婪抉择 */
+    : (Math.random() < 0.62 ? waveTimeLeft * rand(0.55, 0.7) : -1)); /* 宝箱怪：尾段事件，贪婪抉择 */
   if (routeBonusGold > 0) { addGold(routeBonusGold, true); routeBonusGold = 0; } /* 高危路线预付赏金 */
   routeEventId = null; /* 事件已兑现（宝箱时机/金币雨），不带到下一波 */
   lastWaveSec = Math.ceil(waveTimeLeft); spawnTimer = 0.9;
+  /* 障碍布局每波变化：模板随机镜像 + 位置抖动（商店货架只抖不镜像，保陈列感） */
+  var mirrorObs = theme.id !== "shop" && Math.random() < 0.5;
   obstacles = (OBSTACLE_TEMPLATES[theme.id] || []).map(function (p) {
-    return { fx: p[0], fy: p[1], fw: p[2], fh: p[3] };
+    var fx = mirrorObs ? 1 - p[0] - p[2] : p[0];
+    fx = clamp(fx + rand(-0.03, 0.03), 0.08, 0.9);
+    var fy = clamp(p[1] + rand(-0.035, 0.035), 0.08, 0.86);
+    if (Math.abs(fx + p[2] / 2 - 0.24) < 0.09 && Math.abs(fy + p[3] / 2 - 0.5) < 0.14) fy = fy < 0.5 ? 0.18 : 0.72; /* 不压出生点 */
+    return { fx: fx, fy: fy, fw: p[2], fh: p[3] };
   });
   obstacleRectCache = null;
   /* 地面危险区：熔岩火圈 / 毒雾 / 冰面 */
@@ -5530,7 +5606,7 @@ function enterRoom(r, themeId) {
   state = "playing";
   /* 开波先来几只热场，之后持续刷 */
   if (theme.id === "boss") { queuePortal("boss"); queuePortal("chaser"); queuePortal("chaser"); }
-  else if (theme.id !== "shop") { queuePortal("chaser"); queuePortal("chaser"); queuePortal(pickSpawnType()); }
+  else if (theme.id !== "shop") { queuePortal("chaser"); queuePortal("chaser"); } /* 开场稀疏热身，峰值在中段 */
   showOverlay(null);
   playSceneAnim("intro", "第 " + r + " 波 · " + theme.name); /* 每波开局换一种揭幕动画 */
   banner("第 " + r + " 波" + (endless ? " · 无尽" : "") + " · " + theme.name, "【本图机制】" + (theme.mech || theme.risk) + " · " + (theme.id === "boss" ? waveDuration() + " 秒内击杀" + (endless ? "强化版甲方爸爸！" : "甲方爸爸！") : theme.id === "shop" ? theme.risk : waveDuration() + " 秒 · 杀得越多金币越多") + (currentDoor ? " · 门后金币双倍，怪也更多" : "") + (waveEvent ? " · ⚠ " + waveEvent.banner : "") +
@@ -5630,6 +5706,21 @@ var THEME_ENEMY = {
   shop:     { hp: 1, speed: 1, dmg: 0, gold: 1, size: 1, shootCd: 1 },
   boss:     { hp: 1, speed: 1, dmg: 0, gold: 1, size: 1, shootCd: 1 }
 };
+var seenEnemyTypes = {}, lastTeachAt = -1e9;
+function teachNewEnemy(e) {
+  if (typeof state === "undefined" || state !== "playing") return;
+  var key = e.elite && !seenEnemyTypes.__elite ? "__elite" : e.type;
+  if (seenEnemyTypes[key] || e.type === "chaser" || e.type === "mini" || e.type === "boss") return;
+  var nowMs = performance.now();
+  if (nowMs - lastTeachAt < 6000) return; /* 教学节流：不标记，下只再教 */
+  seenEnemyTypes[key] = true; lastTeachAt = nowMs;
+  if (key === "__elite") { showTutorial("精英怪出现了：血厚金币多，打它走 feedback 大档——集火或拉开都行", 5200); return; }
+  var row = ENEMY_BEHAVIOR.filter(function (b) { return b[0] === e.type; })[0];
+  if (row) {
+    var tip = row[2].split("——")[1] || row[2];
+    showTutorial("新怪【" + ENEMY_TYPES[e.type].name + "】" + row[1] + "：" + tip, 6200);
+  }
+}
 function spawnEnemy(type, posOverride, forceElite) {
   var t = ENEMY_TYPES[type];
   var elite = type !== "boss" && type !== "treasure" && type !== "thief" && lawN("flat") === 0 &&
@@ -5652,7 +5743,7 @@ function spawnEnemy(type, posOverride, forceElite) {
     dmg: t.dmg + (type === "boss" ? 0 : mod.dmg) + (type === "boss" ? 0 : Math.floor((Math.min(room, 5) - 1) / 2)) + (endless ? Math.floor(endlessLevel() * 0.8) + (type === "boss" ? 3 * Math.max(0, room / 5 - 1) : 0) : 0),
     gold: [Math.round(t.gold[0] * mod.gold), Math.round(t.gold[1] * mod.gold)],
     shootCdMul: mod.shootCd,
-    flash: 0, squash: 0, touchCd: 0, shootCd: rand(1.2, 2.2), chargeT: rand(2.4, 3.6), chargeState: 0, chargeVx: 0, chargeVy: 0,
+    flash: 0, squash: 0, touchCd: 0, atkWindup: 0, atkRecover: 0, shootWindup: 0, shootCd: rand(1.2, 2.2), chargeT: rand(2.4, 3.6), chargeState: 0, chargeVx: 0, chargeVy: 0,
     slowT: 0, slipT: 0, vuln: 0, orbitCd: 0, subOrbitCd: 0, exploCd: 0, hotpotCd: 0, slipHit: {},
     fuseT: -1, helmet: type === "helmet", exploded: false,
     burnT: 0, burnDps: 0, burnTick: 0, chill: 0, chillT: 0, frozenT: 0, voltT: 0,
@@ -5678,10 +5769,14 @@ function spawnEnemy(type, posOverride, forceElite) {
   }
   e.kpiBase = e.maxhp; e.baseR = e.r;
   enemies.push(e);
+  if (forceElite && waveEvent && waveEvent.id === "eliteinvasion" && waveEvent.spawned) {
+    e.eventElite = true; e.speech = "空降乱入！"; e.speechT = 1.8;
+  }
+  teachNewEnemy(e);
   burst(p.x, p.y, type === "boss" ? "#ff7a59" : "#8b5cf6", type === "boss" ? 42 : 14, 190);
   particles.push({ puddle: true, x: p.x, y: p.y, r: e.r * 1.15, t: 0, life: type === "boss" ? 1.5 : 0.8, vx: 0, vy: 0, color: "#18110b" });
   if (type === "boss") {
-    bossRef = e; trauma = Math.min(0.45, trauma + 0.3); beep(110, 0.5, "sawtooth", 0.07, -40);
+    bossRef = e; beep(110, 0.5, "sawtooth", 0.07, -40);
     var bn0 = document.querySelector("#bossbar .bname"); if (bn0) bn0.textContent = endless ? "强化版甲方爸爸 · 无尽第 " + endlessLevel() + " 波" : "甲方爸爸";
     if (endless) e.name = "强化版甲方爸爸";
     e.speech = "需求来了！都给我改！"; e.speechT = 2.3;
@@ -5689,7 +5784,7 @@ function spawnEnemy(type, posOverride, forceElite) {
     particles.push({ ring: true, x: p.x, y: p.y, r: 8, maxR: 165, t: 0, life: 0.5, color: "#2b1e12", vx: 0, vy: 0 });
     burst(p.x, p.y + 30, "#2b1e12", 34, 330);
     banner("甲方爸爸登场！", "落地冲击波之后开始改需求——盯好冲刺预警，他还会引用你的法则");
-    triggerHitstop(0.06);
+    feedback("large", p.x, p.y, "#ff7a59", { parts: 0 }); /* Boss 登场 large */
   }
   return e;
 }
@@ -5806,7 +5901,7 @@ function damageEnemy(e, dmg, opts) {
   }
   if (opts.angle !== undefined) sparks(e.x, e.y, opts.angle, crit ? "#ffd166" : (opts.particle || "#ffe9c4"), crit ? 10 : 6, crit ? 380 : 300);
   if (!opts.quiet) {
-    feedback(crit ? "crit" : "medium", e.x, e.y, opts.particle || "#ffd9a0");
+    feedback(crit ? "medium" : "small", e.x, e.y, opts.particle || "#ffd9a0"); /* 普通命中 small，暴击 medium */
     hitSfx(crit, false);
   }
   if (S && S.lifesteal > 0 && !opts.noLeech) {
@@ -5970,9 +6065,9 @@ function killEnemy(e) {
   if (streakMap[killTimes.length] && killTimes.length > lastStreakTier) {
     lastStreakTier = killTimes.length;
     showStreak(streakMap[killTimes.length]);
-    if (killTimes.length >= 8) triggerHitstop(0.12, true); /* 里程碑才慢镜 */
+    feedback(killTimes.length >= 8 ? "large" : "medium", player.x, player.y - 24, "#ffd166",
+      { parts: 0, stop: killTimes.length >= 8 ? 0.12 : 0.05 }); /* 连杀里程碑才慢镜 */
     vibrate(20);
-    trauma = Math.min(0.4, trauma + 0.14);
     beep(660 + killTimes.length * 60, 0.16, "triangle", 0.07, 320);
     setTimeout(function () { beep(990 + killTimes.length * 60, 0.18, "triangle", 0.06, 320); }, 90);
   }
@@ -6050,7 +6145,9 @@ function killEnemy(e) {
     healPlayer(3);
     floater(player.x, player.y - 30, "+3 回血", "#7ee8a8", 14);
   }
-  feedback(e.type === "boss" || e.elite || e.type === "treasure" ? "large" : "medium", e.x, e.y, e.type === "boss" ? "#ff7a59" : e.type === "treasure" ? "#ffd166" : "#a78bfa");
+  var killTier = (e.type === "boss" || e.elite || e.type === "treasure") ? "large" : "small";
+  feedback(killTier, e.x, e.y, e.type === "boss" ? "#ff7a59" : e.type === "treasure" ? "#ffd166" : "#a78bfa",
+    killTier === "small" ? { parts: 8 } : null); /* 普通击杀 small，精英/Boss/宝箱大爆 large */
   if (e.type === "boss") vibrate(30);
   else if (e.elite || e.type === "treasure") vibrate(20);
   if (e.type === "treasure") {
@@ -6066,8 +6163,9 @@ function killEnemy(e) {
   burst(e.x, e.y, "#ffffff", e.type === "boss" ? 34 : 12, 230);
   burst(e.x, e.y, "#2b1e12", e.type === "boss" ? 26 : 10, 200); /* 死亡爆墨 */
   particles.push({ puddle: true, x: e.x, y: e.y, r: e.r, t: 0, life: 1.5, vx: 0, vy: 0, color: "#18110b" });
-  particles.push({ ghost: true, x: e.x, y: e.y, r: e.r, t: 0, life: 0.55, vx: 0, vy: 0, color: "#2b1e12" });
-  if (e.type === "boss") trauma = 0.45;
+  var deathA = angTo(player.x, player.y, e.x, e.y);
+  particles.push({ ghost: true, x: e.x, y: e.y, r: e.r, t: 0, life: 0.72,
+    vx: Math.cos(deathA) * 46, vy: Math.sin(deathA) * 20 - 8, color: "#2b1e12" }); /* 死亡三段见 ghost 绘制 */
   hitSfx(false, true);
   floater(e.x, e.y, e.type === "boss" ? "甲方倒下了！" : "击杀 +" + 1, "#c4b5fd", e.type === "boss" ? 24 : 13);
   var g = Math.max(1, Math.round(irand(e.gold[0], e.gold[1]) * goldMulNow()));
@@ -6113,7 +6211,6 @@ function killEnemy(e) {
     floater(e.x, e.y - 22, "分裂了！", "#c4b5fd", 15);
   }
   if (e.type === "boss") {
-    trauma = Math.min(0.45, trauma + 0.3);
     enemies.slice().forEach(function (o) { if (o !== e && o.hp > 0) { o.hp = 0; burst(o.x, o.y, "#a78bfa", 16, 200); } });
     /* Boss 奖励配得上难度：大额金币+全恢复+棱彩三选一+稀有奇物，无尽每轮递增 */
     var bossRound = endless ? Math.max(1, Math.round(room / 5)) : 1;
@@ -6203,15 +6300,23 @@ function fireCharge() {
   doAttack(frac);
   atkCd = weaponStats().cycle / atkRateMul(); /* 重炮周期长：模块周期价照付 */
   atkBuffer = 0;
-  if (frac >= 1) { trauma = Math.min(0.3, trauma + 0.12); vibrate(18); }
+  if (frac >= 1) { feedback("medium", player.x, player.y, "#e0aa4e", { stop: 0, parts: 6 }); vibrate(18); }
 }
 function doAttack(chargeFrac) {
   var target = nearestEnemy(player.x, player.y, aimRange(), null, true);
   var baseAngle = target ? angTo(player.x, player.y, target.x, target.y) : player.aim;
   player.aim = baseAngle;
   player.face = Math.cos(baseAngle) >= 0 ? 1 : -1;
-  player.swingT = player.swingDur = 0.36; /* 前摇->挥出->后摇全程 */
-
+  player.swingT = player.swingDur = 0.36; /* 预备 0-72ms -> 接触 -> 收招，全程 360ms */
+  if (form.id === "melee") {
+    /* 近战三阶段：先蓄势后拉（anticipation），剑气在接触帧（72ms）才离手，
+       判定与挥砍弧线同步；远程/重炮接触帧即枪口，立即发射。 */
+    pendingShots.push({ t: 0.072, angle: baseAngle });
+    return;
+  }
+  fireAttackNow(baseAngle, chargeFrac);
+}
+function fireAttackNow(baseAngle, chargeFrac) {
   if (form.id !== "orbit") {
     var wsAtk = weaponStats();
     var costAtk = form.id === "charge" ? wsAtk.shotCost * (0.45 + 0.55 * clamp01(chargeFrac || 0)) : wsAtk.shotCost;
@@ -6294,8 +6399,7 @@ function chainAnnounce(key, title, desc, x, y, color) {
   if (!chainSeen[key]) {
     chainSeen[key] = true;
     showBigBanner("攻击链联动", title, desc);
-    triggerHitstop(0.07);
-    feedback("medium", x, y, color);
+    feedback("medium", x, y, color, { stop: 0.06 });
     beep(880, 0.2, "triangle", 0.07, 440);
     setTimeout(function () { beep(1320, 0.22, "triangle", 0.06, 440); }, 110);
   } else {
@@ -6308,9 +6412,8 @@ function announceCombo(hitId, consumerId, en, color) {
   if (c.key === activeResonance && resonanceFxCd <= 0) {
     /* 共鸣触发专属演出：慢镜 0.15s + 名字弹出（节流防刷屏） */
     resonanceFxCd = 2.5;
-    triggerHitstop(0.15, true); /* 共鸣里程碑慢镜 */
-    floater(en.x, en.y - en.r - 52, "共鸣 · " + c.name + "！", "#ffd166", 24);
-    burst(en.x, en.y, "#ffd166", 20, 300);
+    feedback("large", en.x, en.y, "#ffd166", { stop: 0.12 }); /* 共鸣 large：慢镜+大字+深压 BGM */
+    floater(en.x, en.y - en.r - 52, "共鸣 · " + c.name + "！", "#ffd166", 30);
     beep(1180, 0.18, "triangle", 0.06, 440);
   }
   chainAnnounce(c.key, c.name + "！", c.desc, en.x, en.y - en.r - 30, color || "#b98a3c");
@@ -6441,7 +6544,6 @@ function chainStepTrig(en, dmg, hitId) {
       if (mk2 === "ignite") en.igniteT = 0;
       if (mk2 === "frost") en.chill = 0;
       announceCombo(hitId, trig, en, mk2 === "ignite" ? "#e08a5c" : "#e8c33c");
-      triggerHitstop(0.045);
       particles.push({ line: true, x: en.x + rand(-6, 6), y: en.y - 260, x2: en.x, y2: en.y,
         t: 0, life: 0.22, color: "#f0c44c", vx: 0, vy: 0, r: 4 });
       particles.push({ ring: true, x: en.x, y: en.y, r: 8, maxR: 105, t: 0, life: 0.38, color: "#e8c33c", vx: 0, vy: 0 });
@@ -7099,7 +7201,10 @@ function update(dt) {
   if (theme.id !== "shop") {
     spawnTimer -= dt;
     if (spawnTimer <= 0) {
-      if (enemies.length + portals.length < aliveCap()) {
+      var waveFrac = waveElapsed / Math.max(1, waveDuration());
+      if (theme.id !== "boss" && waveFrac > 0.93) {
+        spawnTimer = 0.5; /* 喘息清场：尾段不再进新怪，打完手头这批收工 */
+      } else if (enemies.length + portals.length < aliveCap()) {
         var batch = spawnBatch();
         for (var bi2 = 0; bi2 < batch; bi2++) queuePortal(pickSpawnType());
         spawnTimer = spawnInterval();
@@ -7113,7 +7218,7 @@ function update(dt) {
     var ta2 = rand(0, 6.283);
     var tp = { x: clamp(player.x + Math.cos(ta2) * 540, 80, WORLD_W - 80),
                y: clamp(player.y + Math.sin(ta2) * 540, 80, WORLD_H - 80) };
-    spawnEnemy("treasure", tp);
+    queuePortalAt("treasure", tp.x, tp.y, false); /* 传送门预警后入场 */
     banner("宝箱怪出现了！", "背宝箱逃跑 · 13 秒后逃走");
     setObjective("目标：追上宝箱怪！13 秒后逃走");
     beep(1180, 0.18, "sine", 0.06, 420);
@@ -7143,7 +7248,7 @@ function update(dt) {
         floater(player.x, player.y - 48, "金币雨停了", "#ffd166", 16);
         waveEvent = null; renderBuild();
       }
-    } else if (waveEvent.id === "eliteinvasion" && !waveEvent.spawned && waveElapsed >= 8) {
+    } else if (waveEvent.id === "eliteinvasion" && !waveEvent.spawned && waveElapsed >= waveDuration() * 0.62) {
       waveEvent.spawned = true;
       var invTypes = ["chaser", "shooter", "tank"];
       waveEvent.elitesLeft = invTypes.length;
@@ -7151,10 +7256,8 @@ function update(dt) {
         var ia = ii / invTypes.length * 6.283 + rand(-0.4, 0.4);
         var ip = { x: clamp(player.x + Math.cos(ia) * 520, 80, WORLD_W - 80),
                    y: clamp(player.y + Math.sin(ia) * 520, 80, WORLD_H - 80) };
-        var ie = spawnEnemy(tp, ip, true);
-        ie.eventElite = true;
-        ie.speech = "空降乱入！"; ie.speechT = 1.8;
-        burst(ip.x, ip.y, "#ffd166", 24, 240);
+        queuePortalAt(tp, ip.x, ip.y, true); /* 预警圈先到，精英再空降 */
+        burst(ip.x, ip.y, "#ffd166", 16, 200);
       });
       banner("精英小队空降！", "全灭它们有额外赏金 +25");
       beep(220, 0.3, "sawtooth", 0.06, 160);
@@ -7165,7 +7268,7 @@ function update(dt) {
     portals[pi].t -= dt;
     if (portals[pi].t <= 0) {
       var pt = portals.splice(pi, 1)[0];
-      spawnEnemy(pt.type, { x: pt.x, y: pt.y });
+      spawnEnemy(pt.type, { x: pt.x, y: pt.y }, pt.forceElite);
     }
   }
 
@@ -7323,6 +7426,22 @@ function update(dt) {
   }
   player.aimTarget = aimTarget;
 
+  /* 接触帧队列：预备结束才真正出招，朝向微修正 ±0.18rad 跟手不僵硬 */
+  for (var psi = pendingShots.length - 1; psi >= 0; psi--) {
+    pendingShots[psi].t -= dt;
+    if (pendingShots[psi].t <= 0) {
+      var ps = pendingShots.splice(psi, 1)[0];
+      var psTarget = nearestEnemy(player.x, player.y, aimRange(), null, true);
+      if (psTarget) {
+        var wantA = angTo(player.x, player.y, psTarget.x, psTarget.y);
+        var dA = wantA - ps.angle;
+        while (dA > Math.PI) dA -= 6.283; while (dA < -Math.PI) dA += 6.283;
+        ps.angle += clamp(dA, -0.18, 0.18);
+      }
+      player.aim = ps.angle; player.face = Math.cos(ps.angle) >= 0 ? 1 : -1;
+      fireAttackNow(ps.angle, 0);
+    }
+  }
   /* 攻击：必须按住。蓄力重炮：按住蓄力（移速降低），松开或蓄满发射 */
   atkCd -= dt; atkBuffer -= dt;
   if (form.id === "charge") {
@@ -7499,6 +7618,7 @@ function update(dt) {
     e.flash = Math.max(0, e.flash - dt);
     e.squash = Math.max(0, (e.squash || 0) - dt);
     e.touchCd = Math.max(0, e.touchCd - dt);
+    e.atkRecover = Math.max(0, (e.atkRecover || 0) - dt);
     e.orbitCd = Math.max(0, e.orbitCd - dt);
     e.subOrbitCd = Math.max(0, (e.subOrbitCd || 0) - dt);
     e.exploCd = Math.max(0, e.exploCd - dt);
@@ -7546,6 +7666,7 @@ function update(dt) {
     if (e.gatherT > 0) slowMul *= 0.8; /* 【聚拢】减速 20% */
     if (e.poisonStacks > 0) slowMul *= 1 - 0.07 * Math.min(5, e.poisonStacks); /* 毒层减速 */
     if (e.inspectBuff) slowMul *= 1.3; /* 领导视察光环加速 */
+    if (e.atkRecover > 0) slowMul *= 0.35; /* 收招：扑空/打完僵直，给玩家拉开距离的窗口 */
 
     var a = angTo(e.x, e.y, player.x, player.y);
     var d = Math.sqrt(dist2(e.x, e.y, player.x, player.y));
@@ -7571,6 +7692,21 @@ function update(dt) {
           floater(o.x, o.y - o.r, "被队友撞了！", "#ffd166", 13);
         }
       });
+    } else if (e.atkWindup > 0) {
+      /* 预备（anticipation）：站定蓄势下蹲，只吃击退；头顶 ! + 地面收缩圈预警 */
+      e.atkWindup -= dt;
+      e.x += e.vx * dt; e.y += e.vy * dt;
+      if (e.atkWindup <= 0) {
+        /* 接触帧：扑击跟随，判定与扑移动作同步；走位拉开则扑空 */
+        e.atkRecover = 0.38; e.touchCd = 1.05;
+        var lungeA = angTo(e.x, e.y, player.x, player.y);
+        e.vx += Math.cos(lungeA) * 270; e.vy += Math.sin(lungeA) * 270;
+        if (dist2(e.x, e.y, player.x, player.y) < (e.r + player.r + 18) * (e.r + player.r + 18)) {
+          hurtPlayer(e.dmg, e.x, e.y, e.name + "的贴脸攻击");
+        } else {
+          burst(e.x + Math.cos(lungeA) * e.r, e.y + Math.sin(lungeA) * e.r, "#cbb98a", 4, 110); /* 扑空扬尘 */
+        }
+      }
     } else if (e.type === "treasure") {
       e.escapeT -= dt;
       if (e.escapeT <= 0) {
@@ -7642,7 +7778,7 @@ function update(dt) {
       e.x += (Math.cos(a) * e.speed * slowMul + e.vx) * dt;
       e.y += (Math.sin(a) * e.speed * slowMul + e.vy) * dt;
     } else if (e.type === "shooter") {
-      var want = d < 240 ? -1 : (d > 340 ? 1 : 0);
+      var want = e.shootWindup > 0 ? 0 : (d < 240 ? -1 : (d > 340 ? 1 : 0)); /* 预备时站定抬手 */
       var strafe = Math.sin(e.wob * 0.6) * 0.55;
       e.x += (Math.cos(a) * want * e.speed * slowMul - Math.sin(a) * strafe * e.speed + e.vx) * dt;
       e.y += (Math.sin(a) * want * e.speed * slowMul + Math.cos(a) * strafe * e.speed + e.vy) * dt;
@@ -7651,11 +7787,19 @@ function update(dt) {
         /* 静默波：喷子怪发不出弹幕，只能加速贴脸 */
         if (e.shootCd <= 0) { e.shootCd = 1.2; e.speech = "静音中…喷不出来"; e.speechT = 1.1; }
       }
+      else if (e.shootWindup > 0) {
+        e.shootWindup -= dt; /* 预备：虚线瞄准渐显（drawEnemy），横移可躲 */
+        if (e.shootWindup <= 0) {
+          e.shootCd = rand(2.0, 2.6) * (e.shootCdMul || 1);
+          e.atkRecover = 0.3; /* 收招 */
+          var epSpd = 272 * ebulletMul(); eprojectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * epSpd, vy: Math.sin(a) * epSpd, r: 8, dmg: e.dmg, life: 2.4, source: "喷子怪的弹幕", text: ["就这？", "喷！", "呵呵"][irand(0, 2)] });
+          beep(420, 0.07, "square", 0.02, -120);
+        }
+      }
       else if (e.shootCd <= 0 && d < 560 && !hasLineOfSight(e.x, e.y, player.x, player.y)) e.shootCd = 0.4;
       else if (e.shootCd <= 0 && d < 560) {
-        e.shootCd = rand(2.0, 2.6) * (e.shootCdMul || 1);
-        var epSpd = 272 * ebulletMul(); eprojectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * epSpd, vy: Math.sin(a) * epSpd, r: 8, dmg: e.dmg, life: 2.4, source: "喷子怪的弹幕", text: ["就这？", "喷！", "呵呵"][irand(0, 2)] });
-        beep(420, 0.07, "square", 0.02, -120);
+        e.shootWindup = 0.28; /* 先抬手预备，不再无预警喷弹 */
+        beep(520, 0.06, "square", 0.014, 140);
       }
     } else if (e.type === "tank") {
       e.chargeT -= dt;
@@ -7889,12 +8033,19 @@ function update(dt) {
         break;
       }
     }
-    /* 接触伤害 */
-    if (e.hp > 0 && e.type !== "treasure" && e.type !== "thief" && e.frozenT <= 0 && dist2(e.x, e.y, player.x, player.y) < (e.r + player.r - 3) * (e.r + player.r - 3) && e.touchCd <= 0) {
-      e.touchCd = 1.05;
-      hurtPlayer(e.dmg, e.x, e.y, e.name + "的贴脸攻击");
-      var pa = angTo(player.x, player.y, e.x, e.y);
-      e.vx += Math.cos(pa) * 300; e.vy += Math.sin(pa) * 300;
+    /* 接触攻击三阶段：贴脸先预备 0.32s（精英 0.26s）再扑击，不再碰到就掉血。
+       加班牛冲锋/Boss/自爆怪已有专属预警与判定，不走这条。 */
+    if (e.hp > 0 && e.type !== "treasure" && e.type !== "thief" && e.frozenT <= 0 &&
+        e.atkWindup <= 0 && dist2(e.x, e.y, player.x, player.y) < (e.r + player.r + 6) * (e.r + player.r + 6) && e.touchCd <= 0) {
+      if (e.type === "tank" || e.type === "boss" || e.type === "bomber") {
+        e.touchCd = 1.05;
+        hurtPlayer(e.dmg, e.x, e.y, e.name + "的贴脸攻击");
+        var pa = angTo(player.x, player.y, e.x, e.y);
+        e.vx += Math.cos(pa) * 300; e.vy += Math.sin(pa) * 300;
+      } else {
+        e.atkWindup = e.elite ? 0.26 : 0.32;
+        beep(340, 0.07, "square", 0.016, 180); /* 预备音 cue：听声也能躲 */
+      }
     }
   });
 
@@ -8231,7 +8382,7 @@ function applyBossCite(e, lawId) {
     default: citeSummon(e, "chaser", 2); break;
   }
   beep(160, 0.35, "sawtooth", 0.07, 120);
-  trauma = Math.min(0.45, trauma + 0.2);
+  feedback("medium", e.x, e.y, "#ff7a59", { parts: 0 });
 }
 function updateBossCite(e, dt) {
   if (e.citePending) {
@@ -8273,7 +8424,7 @@ function updateBoss(e, dt, a, d, slowMul) {
     e.bossPhase = phase;
     if (phase === 3) {
       e.speech = "今晚必须上线！！"; e.speechT = 2.4;
-      trauma = Math.min(0.45, trauma + 0.3);
+      feedback("large", e.x, e.y, "#a83a26", { parts: 0 }); /* Boss 狂暴 large */
       banner("甲方狂暴了！", "三阶段 · 需求单全屏弹幕 + 红圈预警砸公文包（看圈躲）· 引用法则更频繁");
       showStreak("甲方狂暴了！");
       burst(e.x, e.y, "#a83a26", 56, 360);
@@ -8290,7 +8441,7 @@ function updateBoss(e, dt, a, d, slowMul) {
       e.citeT = Math.min(e.citeT, 3.2);
     } else if (phase === 2) {
       e.speech = "需求又改了！"; e.speechT = 2.2;
-      trauma = Math.min(0.45, trauma + 0.28);
+      feedback("large", e.x, e.y, "#ff5d73", { parts: 0 });
       banner("需求又改了！", "甲方二阶段 · 螺旋弹幕加密 · 冲刺连段 · 加班牛增援");
       showStreak("需求又改了！");
       burst(e.x, e.y, "#ff5d73", 44, 330);
@@ -8305,7 +8456,7 @@ function updateBoss(e, dt, a, d, slowMul) {
       e.bossT = Math.min(e.bossT, 1.0);
     } else {
       e.speech = "感觉不对，再改！";
-      e.speechT = 1.6; trauma = Math.min(0.45, trauma + 0.22);
+      e.speechT = 1.6; feedback("medium", e.x, e.y, "#ff9a6b", { parts: 0 });
       banner("甲方开始认真了", "一阶段 · 弹幕和召唤都变密了，引用法则也更勤");
       beep(140, 0.35, "sawtooth", 0.06, 160);
     }
@@ -9469,6 +9620,7 @@ function updateHUD() {
   if (key === lastHud) return;
   lastHud = key;
   $("hpfill").style.width = clamp(player.hp / player.maxhp * 100, 0, 100) + "%";
+  $("hpwrap").classList.toggle("low", state !== "menu" && player.hp > 0 && player.hp / player.maxhp < 0.3);
   $("hptext").textContent = Math.ceil(player.hp);
   var wsHud = weaponStats();
   $("energyfill").style.width = clamp(energy / wsHud.manaMax * 100, 0, 100) + "%";
@@ -10079,8 +10231,20 @@ function draw(now) {
     var al = 1 - easeInCubic(pfrac);
     ctx.globalAlpha = Math.max(0, al);
     if (p.ghost) {
-      /* 死亡塌墨分阶段：轮廓先立住，再纵向压扁横向摊开，最后淡入墨滩 */
-      var gprog = easeInOutCubic(pfrac);
+      /* 死亡三阶段：僵直(0-18% 轮廓立住微颤) -> 墨化(18-62% 纵压横摊) ->
+         消散(62-100% 墨滴升腾淡去) */
+      if (pfrac > 0.62) {
+        var dissip = (pfrac - 0.62) / 0.38;
+        ctx.fillStyle = "rgba(24,17,11," + (0.4 * (1 - dissip)) + ")";
+        for (var dk = 0; dk < 5; dk++) {
+          var dxk = Math.sin(dk * 2.4 + p.x) * p.r * 0.7;
+          ctx.beginPath();
+          ctx.arc(p.x + dxk, p.y + p.r * 0.3 - dissip * (26 + dk * 7), 2.6 - dissip * 1.4, 0, 6.283);
+          ctx.fill();
+        }
+      }
+      var gprog = pfrac < 0.18 ? Math.sin(pfrac / 0.18 * Math.PI) * 0.06
+        : easeInOutCubic(clamp01((pfrac - 0.18) / 0.44));
       var gw = p.r * (0.85 + 0.85 * gprog), gh = p.r * 1.5 * (1 - 0.82 * gprog);
       ctx.fillStyle = "rgba(24,17,11," + (0.62 * (1 - pfrac * 0.75)) + ")";
       inkEllipsePath(p.x, p.y + p.r * 0.55 - gh * 0.5, gw, Math.max(2.5, gh), p.x * 0.29, 3.2); ctx.fill();
@@ -10170,6 +10334,11 @@ function draw(now) {
   if (hitFlash > 0) {
     ctx.fillStyle = "rgba(142,51,36," + (hitFlash * (reduceFlash ? 0.3 : 0.8)) + ")";
     ctx.fillRect(0, 0, W, H);
+  }
+  if (fxFlash > 0.003 && !reduceFlash) { /* feedback 闪光：颜色随事件，alpha 封顶不刺眼 */
+    ctx.globalAlpha = Math.min(0.14, fxFlash);
+    ctx.fillStyle = fxFlashColor; ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 1;
   }
   if (!vignetteGrad || vignetteKey !== W + "x" + H) {
     vignetteKey = W + "x" + H;
@@ -10633,15 +10802,16 @@ function drawPlayer(now) {
   } else if (form.id === "melee") {
     var swingDur = p.swingDur || 0.36;
     var swingRaw = p.swingT > 0 ? clamp01(1 - p.swingT / swingDur) : 0;
-    /* 三段挥砍：前摇后拉 → easeInOut 加速挥出 → 过冲回位 */
-    var swingE = swingRaw < 0.22 ? -0.14 * easeOutCubic(swingRaw / 0.22)
-      : swingRaw < 0.68 ? -0.14 + 1.22 * easeInOutCubic((swingRaw - 0.22) / 0.46)
-      : 1.08 - 0.08 * easeOutBack((swingRaw - 0.68) / 0.32, 1.6);
+    /* 三阶段挥砍：预备 easeIn 后拉蓄势(0-20%=72ms) → 接触 easeOut 疾挥(20-45%，
+       剑气在 20% 接触帧离手) → 收招 easeOutBack 过冲回位(45-100%) */
+    var swingE = swingRaw < 0.2 ? -0.2 * easeInCubic(swingRaw / 0.2)
+      : swingRaw < 0.45 ? -0.2 + 1.28 * easeOutCubic((swingRaw - 0.2) / 0.25)
+      : 1.08 - 0.08 * easeOutBack((swingRaw - 0.45) / 0.55, 1.6);
     var swingAng = -1.25 + swingE * 2.3 + (p.swingT > 0 ? 0 : windup);
     if (p.swingT > 0) { /* 挥砍拖尾墨线 */
       ctx.save(); ctx.lineCap = "round";
       for (var tg = 0; tg < 3; tg++) {
-        var trailA = Math.sin(clamp01(swingRaw) * Math.PI);
+        var trailA = swingRaw < 0.2 ? 0 : Math.sin(clamp01((swingRaw - 0.2) / 0.8) * Math.PI); /* 拖尾跟随：接触最亮，收招渐隐 */
         ctx.strokeStyle = tg === 0 ? "rgba(23,18,8," + (0.5 * trailA) + ")" : tg === 1 ? "rgba(122,46,34," + (0.45 * trailA) + ")" : "rgba(244,233,203," + (0.8 * trailA) + ")";
         ctx.lineWidth = tg === 0 ? 12 : tg === 1 ? 7.5 : 3.6;
         ctx.beginPath();
@@ -10937,6 +11107,25 @@ function drawEnemy(e, now) {
     ppt: 66, teambuild: 72, reimburse: 54, minutes: 58, outsource: 56, inspector: 78, cooler: 74 };
   var topOff = (TOP_OFF[e.type] || e.r + 20) * (e.r / (ENEMY_TYPES[e.type] ? ENEMY_TYPES[e.type].r : e.r));
   shadow(e.x, e.y + 6, e.r * 1.12);
+  /* 攻击预备预警：贴脸怪头顶 ! 弹出 + 地面圈收缩到接触帧；喷子虚线瞄准 */
+  if (e.atkWindup > 0) {
+    var wprog = clamp01(1 - e.atkWindup / (e.elite ? 0.26 : 0.32));
+    ctx.strokeStyle = "rgba(168,58,38," + (0.35 + 0.5 * wprog) + ")"; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.arc(e.x, e.y + 6, (e.r + 16) * (1.35 - 0.35 * easeInCubic(wprog)), 0, 6.283); ctx.stroke();
+    var popS = easeOutBack(wprog, 2.2);
+    ctx.save(); ctx.translate(e.x, e.y - topOff - 14); ctx.scale(popS, popS);
+    ctx.font = "bold 24px " + HAND_FONT; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.lineWidth = 4; ctx.strokeStyle = "#f4e9cb"; ctx.strokeText("!", 0, 0);
+    ctx.fillStyle = "#a83a26"; ctx.fillText("!", 0, 0);
+    ctx.restore();
+  }
+  if (e.shootWindup > 0) {
+    var sprog = clamp01(1 - e.shootWindup / 0.28);
+    ctx.strokeStyle = "rgba(168,58,38," + (0.15 + 0.4 * sprog) + ")"; ctx.lineWidth = 2;
+    ctx.setLineDash([7, 7]); ctx.lineDashOffset = -now / 18;
+    ctx.beginPath(); ctx.moveTo(e.x, e.y - 18); ctx.lineTo(player.x, player.y - 8); ctx.stroke();
+    ctx.setLineDash([]);
+  }
   if (theme.id === "lava" && e.type !== "boss") {
     var fg = ctx.createRadialGradient(e.x, e.y, 2, e.x, e.y, e.r * 1.9);
     fg.addColorStop(0, "rgba(224,120,60,.4)"); fg.addColorStop(1, "rgba(194,90,48,0)");
@@ -10969,9 +11158,11 @@ function drawEnemy(e, now) {
   if (spawnProg < 1) ctx.globalAlpha = 0.15 + 0.85 * easeOutCubic(spawnProg);
   ctx.translate(e.x, e.y + (1 - spawnE) * e.r * 1.15);
   if (e.slipT > 0) ctx.rotate(Math.sin(now / 60) * 0.7);
-  ctx.rotate(Math.sin(e.wob) * 0.05 + (e.lean || 0)); /* 走路摇摆 + 移动倾斜 */
+  var windSq = e.atkWindup > 0 ? clamp01(1 - e.atkWindup / (e.elite ? 0.26 : 0.32)) : 0;
+  ctx.rotate(Math.sin(e.wob) * 0.05 + (e.lean || 0) - windSq * 0.1 * (player.x >= e.x ? 1 : -1)); /* 预备后仰蓄势 */
   var spawnSX = 0.55 + 0.45 * spawnE, spawnSY = 0.3 + 0.7 * spawnE;
-  ctx.scale(k * (1 + wob + 0.26 * sq) * spawnSX, k * (1 - wob - 0.2 * sq) * spawnSY);
+  /* 预备下蹲挤压（squash）：横胀纵压，接触帧弹出去 */
+  ctx.scale(k * (1 + wob + 0.26 * sq + 0.2 * windSq) * spawnSX, k * (1 - wob - 0.2 * sq - 0.24 * windSq) * spawnSY);
   var flash = e.flash > 0;
   var FL = "#f6efdb";
   var seed = e.id * 7.3;
@@ -11848,6 +12039,7 @@ function loop(now) {
     }
     trauma = Math.max(0, trauma - rawDt * (1.3 + trauma * 2.8)); /* 震屏快速衰减，不拖抖 */
     hitFlash = Math.max(0, hitFlash - rawDt);
+    fxFlash = Math.max(0, fxFlash - rawDt * 0.55); /* 闪光真实时间衰减，顿帧不冻结它 */
     if (state === "menu") { orbitAngle += dt * 1.4; player.walkT += dt * 2; }
     updateDpsRoll(rawDt);
     if (killTimes.length && playTime - killTimes[killTimes.length - 1] > 3) {
@@ -12059,8 +12251,40 @@ $("flashbtn").addEventListener("click", function () {
   $("flashbtn").textContent = reduceFlash ? "闪光：减少" : "闪光：正常";
   feedback("small");
 });
-$("quitbtn").addEventListener("click", function () { hardRestart(); });
-$("restartbtn").addEventListener("click", function () { hardRestart(); });
+$("hitstopbtn").addEventListener("click", function () {
+  hitstopOn = !hitstopOn;
+  if (!hitstopOn) hitstopUntil = 0;
+  $("hitstopbtn").textContent = hitstopOn ? "顿帧：开" : "顿帧：关";
+  feedback("small");
+});
+/* 危险操作二次确认（game-ui-ux 错误预防）：战斗中重开先变红确认，2.5 秒内再点才执行；
+   主菜单/结算页无损失，直接执行。watchdog 紧急重开不确认（卡死时别拦）。 */
+var confirmArm = {};
+function confirmRestart(btn) {
+  if (state === "menu" || state === "dead" || state === "win") { hardRestart(); return; }
+  var nowMs = performance.now();
+  if (confirmArm[btn.id] && nowMs - confirmArm[btn.id] < 2500) {
+    confirmArm[btn.id] = 0;
+    btn.textContent = btn.dataset.label || btn.textContent;
+    btn.classList.remove("confirm-arm");
+    hardRestart();
+    return;
+  }
+  confirmArm[btn.id] = nowMs;
+  if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+  btn.textContent = btn.id === "restartbtn" ? "确认？" : "再点一次确认重开"; /* HUD 定宽按钮不撑开、不挪位 */
+  btn.classList.add("confirm-arm");
+  beep(520, 0.09, "square", 0.04, -160);
+  setTimeout(function () {
+    if (confirmArm[btn.id] && performance.now() - confirmArm[btn.id] >= 2400) {
+      confirmArm[btn.id] = 0;
+      btn.textContent = btn.dataset.label;
+      btn.classList.remove("confirm-arm");
+    }
+  }, 2600);
+}
+$("quitbtn").addEventListener("click", function () { confirmRestart($("quitbtn")); });
+$("restartbtn").addEventListener("click", function () { confirmRestart($("restartbtn")); });
 $("watchdogrestart").addEventListener("click", function () { hardRestart(); });
 $("watchdogclose").addEventListener("click", function () { hideWatchdog(); });
 $("mutebtn").addEventListener("click", function () {
@@ -12072,6 +12296,11 @@ $("bgmbtn").addEventListener("click", function () {
   $("bgmbtn").textContent = bgmOn ? "音乐：开" : "音乐：关";
   if (bgmOn) startBgm(); else stopBgm();
 });
+/* 按钮按下即时反馈（game-ui-ux）：:active 形变 + tick 音，攻击/摇杆除外 */
+document.addEventListener("pointerdown", function (ev) {
+  var b = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+  if (b && !b.disabled && b.id !== "atkbtn" && b.id !== "joy") feedback("small");
+}, true);
 /* 首次交互解锁音频并起 BGM（浏览器自动播放策略） */
 window.addEventListener("pointerdown", function () { ensureAudio(); startBgm(); }, { once: true });
 window.addEventListener("keydown", function () { ensureAudio(); startBgm(); }, { once: true });

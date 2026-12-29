@@ -1,4 +1,10 @@
-# 一笔勾销 · 夜班档案室
+# 肉鸽地牢 · 午夜裁决 v32
+
+**[试玩新版](https://inkcut-night-shift.earlytamarind512.chatgpt.site/v32/)**　·　[更新记录与源码](afterhours/)
+
+本次从 Muse v31 开始改进。首页可直接挑战三位首领。下方保留另一款独立原型的入口。
+
+## 一笔勾销 · 夜班档案室
 
 **[在线开玩](https://inkcut-night-shift.earlytamarind512.chatgpt.site/)**　·　[创作手记](https://inkcut-night-shift.earlytamarind512.chatgpt.site/ideas.html)　·　[想法总结](想法总结.md)
 

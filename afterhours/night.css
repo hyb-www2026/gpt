@@ -1,0 +1,63 @@
+@font-face{font-family:"Ma Shan Zheng";src:url(brush.woff2);font-display:swap}
+body:has(#menu.open) #hud,body:has(#menu.open) #controls,#menulayoutbtn,#metaline,#streak,#stampanim,#objective,#bigcount,.overlay-open #banner,.overlay-open #wavetimer,.overlay-open #bossbar,.drill32 #savequitbtn{display:none!important}
+body:has(#menu.open) #stage{width:100%!important;height:100%!important;margin:0!important;border:0!important}
+#menu.open:not(.setup-open){background:#ebd5a7 url(night.png) center/cover;display:flex!important;flex-direction:column;align-items:center;justify-content:center;padding:0 52% 0 0!important;gap:1vh}
+#menu:not(.setup-open)>*:before,#menu.open:before,#menu.open:after{display:none}
+#menu.setup-open .cover32,#menu:not(.setup-open) #pick32{display:none}
+.cover32{color:#271a13;text-align:center;text-shadow:none;transform:rotate(-4deg)}
+.imprint{letter-spacing:.15em;font:bold clamp(11px,1.2vw,20px) Georgia;color:#892b19}
+#menu .cover32 h1{font:normal min(10vw,18vh)/1.3 "Ma Shan Zheng";margin:0;color:#251810;text-shadow:none;letter-spacing:-.04em}
+.season{font:min(4vw,7vh) "Ma Shan Zheng";color:#932613;letter-spacing:.3em}
+#menu #homebtns{gap:1.6vh;margin:3vh 0 0}
+#menu #homebtns button{font:normal clamp(14px,1.8vw,28px) "Ma Shan Zheng";border:0;border-radius:0;background:none;color:#251810;box-shadow:none;text-shadow:none;padding:.4em}
+#menu #homebtns :is(#startbtn,#duel32,#continuebtn){width:27vw;font-size:min(3vw,5vh);background:#29231c;color:#fff1ce;clip-path:polygon(2% 8%,98% 2%,100% 82%,95% 97%,0 91%,3% 67%,0 25%)}
+#menu #homebtns #startbtn{background:#952a1c}
+#menu #homebtns button:hover{transform:scale(1.06);filter:brightness(1.4)}
+#menu.open.setup-open{display:flex!important;flex-direction:column;align-items:center;justify-content:safe center;background:linear-gradient(#191411de,#20180ff5),url(night.png) center/cover;gap:1vh;overflow:auto}
+#menu.setup-open #setupback{position:absolute;left:2%;top:3%;z-index:4}
+#menu.setup-open .pickrow{margin:0;flex-wrap:wrap;justify-content:center;flex:none}
+#menu.setup-open .pickrow button{font-size:clamp(13px,1.4vw,21px);padding:.28em .75em}
+#menu.setup-open .pickrow small{font-size:11px}
+#menu.setup-open .pickrow:has(#modrow),#menu.setup-open .pickrow:has(#rolerow){max-width:95%}
+#menu.setup-open #formcards{display:grid!important;grid-template-columns:repeat(5,1fr);height:auto;gap:1vw;width:95%;flex:none}
+#menu.setup-open #formcards .card{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;padding:10px 2px;height:auto!important;animation:none!important;opacity:1!important}
+#formcards canvas{width:100%;height:auto;max-height:18vh;position:static;object-fit:contain;pointer-events:none}
+#menu #formcards .card h3{font-size:clamp(14px,1.8vw,28px)!important;margin:0;padding:0;text-align:center}
+.tip32{color:#7a2819;font-size:clamp(11px,1vw,17px);font-weight:700}
+.brief32,#pick32{font:clamp(16px,2vw,32px) "Ma Shan Zheng";color:#ffe5ab;text-align:center}
+#pick32{background:#68291f;padding:5px 24px}
+.drill32 #menu .pickrow:has(#modrow){display:none!important}
+#sceneanim.reveal32{display:flex;justify-content:center;align-items:center;position:absolute;inset:34% 0;opacity:1;pointer-events:none;background:#211913f5;clip-path:polygon(0 23%,100% 4%,99% 72%,0 96%);font:clamp(28px,5vw,75px) "Ma Shan Zheng";color:#ffeaab;animation:cut32 .98s both}
+@keyframes cut32{0%{transform:translateX(-110%) rotate(-3deg)}24%,70%{transform:translateX(0)}100%{transform:translateX(110%)}}
+#banner.show{top:auto;bottom:7%;font-size:18px;animation:note32 1.45s both;pointer-events:none}
+@keyframes note32{0%,100%{transform:translate(-50%,10px);opacity:0}16%,75%{transform:translate(-50%,0);opacity:1}}
+#app #wavetime{font-size:26px}
+#app #wavetimer{padding:4px 12px}
+.final32 #app #wavetimer{left:2%;transform:none;animation:none}
+.final32 #wavelabel{display:none}
+#app #bossbar{top:6px;width:42%;background:#1e1713e8;padding:4px 9px;border-radius:4px}
+#bossbar .bname{font-size:18px;letter-spacing:2px}
+#bossbar .track{height:9px}
+#bossfill{background:linear-gradient(90deg,#9b291d,#ef7232)}
+@media(max-height:550px){#menu.setup-open .pickrow small,#menu.setup-open .picklabel,#menu.setup-open .pickrow:has(#modrow) .picklabel{display:none}
+#menu.setup-open .pickrow button{font-size:14px;padding:3px 10px}#menu.setup-open .pickrow{gap:3px}#menu.setup-open #setupback{font-size:12px}#menu #formcards .card canvas{height:14vh}#menu .pickrow #seedin{height:27px}#menu #homebtns{gap:1vh}#app #wavelabel{display:none}}
+@media(prefers-reduced-motion:reduce){#sceneanim.reveal32{display:none}}
+@media(max-width:1120px),(max-height:540px){
+#app #hud{gap:5px!important;padding:3px 6px;font-size:13px!important}
+#app #hud .hbtn{font:600 13px "Microsoft YaHei",sans-serif!important;width:auto!important;padding:6px 8px!important}
+#app #hud #hpbar,#app #hud #energybar{width:8vw;min-width:0}
+#app #hpwrap,#app #energywrap{gap:4px}
+#app #hud .stat:has(#roomtext),#app #linktext,#app #weapontext{display:none!important}
+#app #hud b{min-width:0}
+#app #hud #shieldtext{font-size:12px}
+#app #bossbar .bname{font:15px "Ma Shan Zheng"}
+#app #tutorial{max-width:52%;font-size:12px}
+}
+@media(max-width:720px){
+#app #hud #hpwrap span,#app #hud #energywrap span,#app #hud #energytext{display:none}
+#app #hud .hbtn{font-size:12px!important;padding:4px!important}
+}
+#menu .cover32 h1{font-size:min(8.6vw,16vh)}
+#menu.open:not(.setup-open){padding-right:55%!important}
+#app #menu.setup-open .pickrow small{font-family:"Microsoft YaHei",sans-serif}
+ #menu.open { animation:none !important;opacity:1!important } #menu:not(.open):not(.leaving){display:none!important} #menu:not(.setup-open) #pick32{display:none!important}

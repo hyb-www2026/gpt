@@ -38,7 +38,7 @@ function select32(range){
  let best=null,score=Infinity;
  if(manual32?.hp<=0)manual32=null;
  for(let e of enemies){
- if(e.hp<=0||e.phaseInvulnT>0)continue;
+ if(e.hp<=0||e.phaseInvulnT>0||e.bossIntroT>.22||e.spawnT>.16)continue;
  let d=Math.hypot(e.x-player.x,e.y-player.y);
  if(d>range+e.r||!hasLineOfSight(player.x,player.y,e.x,e.y))continue;
  if(e===manual32)return e;
@@ -60,13 +60,6 @@ function lead32(t){
  if(!hasLineOfSight(player.x,player.y,x,y))return angTo(player.x,player.y,t.x,t.y);
  return angTo(player.x,player.y,x,y)
 }
-function playSceneAnim(kind,title){
- let el=$("sceneanim");clearTimeout(sceneAnimTimer);el.className="";
- if(kind==="end"||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
- void el.offsetWidth;el.textContent=title;el.className="reveal32";
- noiseSfx(.18,.06,"bandpass",2600,480);sceneAnimTimer=setTimeout(stopSceneAnim,980)
-}
-function stopSceneAnim(){$("sceneanim").className=""}
 function tick32(dt){
  let b=bossRef;if(!b||b.hp<=0||theme.id!=="boss")return;
  let hard=difficulty==="doom",ph=b.bossPhase;
@@ -93,10 +86,10 @@ function drawCuts32(now){
  if(state!=="playing")return;
  for(let w of cuts32){
  ctx.save();ctx.translate(w.x,w.y);ctx.rotate(w.a);
- ctx.fillStyle=w.hit?"#ffedbdcc":"rgba(152,20,10,.24)";ctx.fillRect(-2600,-43,5200,86);
+ ctx.fillStyle=w.hit?"rgba(250,128,71,.30)":"rgba(176,32,19,.25)";ctx.fillRect(-2600,-43,5200,86);
  ctx.fillStyle=w.hit?"#371913":"#b51e10";
  for(let s of [-1,1])ctx.fillRect(-2600,42*s-2,5200,4);
- ctx.fillStyle=w.hit?"#aa1e17":"#ffe0a2";let h=w.hit?11:1+6*(1-w.t/1.28);ctx.fillRect(-2600,-h/2,5200,h);
+ ctx.fillStyle=w.hit?"#aa1e17":"#ffe0a2";let h=w.hit?7:1+4*(1-w.t/1.28);ctx.fillRect(-2600,-h/2,5200,h);
  ctx.restore()
  }
  let b=bossRef;

@@ -1,8 +1,8 @@
-# 肉鸽地牢 · 午夜裁决 v32
+# 肉鸽地牢 · 午夜裁决 v33
 
-**[试玩新版](https://inkcut-night-shift.earlytamarind512.chatgpt.site/v32/)**　·　[更新记录与源码](afterhours/)
+**[试玩新版](https://inkcut-night-shift.earlytamarind512.chatgpt.site/v33/)**　·　[更新记录与源码](afterhours/)
 
-本次从 Muse v31 开始改进。首页可直接挑战三位首领。下方保留另一款独立原型的入口。
+v33「签收即视为自愿」加入三章换序、重画的主角与档案室，减少闪屏与同屏文字。下方保留另一款独立原型的入口。
 
 ## 一笔勾销 · 夜班档案室
 

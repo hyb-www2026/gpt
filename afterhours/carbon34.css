@@ -1,0 +1,26 @@
+#press34{display:flex;gap:5px;align-items:center;flex:none}
+#app #hud #press34 button{background:#153932;color:#9cf1cb;border:1px solid #56776d;border-radius:4px;padding:3px 9px;font:16px "Ma Shan Zheng",serif;min-height:33px;box-shadow:none;white-space:nowrap;cursor:pointer}
+#app #hud #press34 #send34{background:#352f23;color:#ffda8f;border-color:#a2804d;min-width:100px}
+#app #hud #press34 #send34.ready{background:#ffc657;color:#26160c}
+#app #hud #press34 button:hover{filter:brightness(1.24)}
+body.overlay-open :is(#press34,#mail34){visibility:hidden}
+#mail34{position:fixed;bottom:12%;left:50%;transform:translateX(-50%);z-index:12;pointer-events:none;background:#302314ef;color:#ffcf75;padding:5px 16px;border:1px solid #b08d55;font:17px "Ma Shan Zheng",serif;white-space:nowrap}
+#desk34{width:min(485px,92vw);box-sizing:border-box;border:2px solid #261f17;box-shadow:6px 6px #161917,0 0 0 5px #c8b68e;color:#2d2419;background:repeating-linear-gradient(0deg,#f3e7c9 0 25px,#ecdebd 25px 26px);padding:21px 26px;margin:auto;max-height:90dvh;overflow:auto;font:15px/1.5 'Microsoft YaHei',sans-serif}
+#desk34::backdrop{background:#0c1616cc}
+#desk34 header{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;border-bottom:3px double currentColor}
+#desk34 header b{font:38px "Ma Shan Zheng",serif}
+#desk34 header small{border:2px solid #ac4331;color:#992a1c;transform:rotate(4deg);padding:2px 6px;font-weight:bold}
+#desk34 section{display:grid;grid-template-columns:1.55fr repeat(3,1fr);align-items:center;margin:12px 0;gap:7px}
+#desk34 strong small{display:block;font-size:12px;font-weight:400}
+#desk34 button{margin:0;font:20px "Ma Shan Zheng",serif;min-height:44px;padding:3px;border:1px solid #867656;background:#fff7e0aa;border-radius:2px;cursor:pointer;color:#42311a;box-shadow:1px 2px #ae9b77}
+#desk34 button[aria-pressed=true]{background:#16463f;color:#b3ffee;box-shadow:1px 2px #192a24}
+#desk34 button:hover{border-color:#156958;transform:translateY(-1px)}
+#desk34 dl{display:grid;grid-template-columns:48px 1fr;gap:3px;border-top:1px solid #9a8965;padding-top:9px}
+#desk34 dt{font-weight:bold;color:#1b5146}
+#desk34 dd{margin:0}
+#desk34 footer{color:#772f1d;font-size:14px}
+#desk34 #resume34{width:100%;margin-top:14px;background:#2d261f;color:#ffdc85}
+@media(max-width:1090px){#app #hud #combo,#app #hud .stat:has(#goldtext){display:none!important}#app #hud #press34 button{font-size:14px;padding:3px 5px}#app #hud #press34 #send34{min-width:80px}}
+@media(max-width:850px){#app #hud #hpbar,#app #hud #energybar{width:6vw!important;min-width:0}#app #hud #hpwrap>span,#app #hud #energywrap>span,#app #hud #energytext,#app #hud #wavelabel{display:none!important}}
+@media(max-width:650px){#app #hud #press34{position:fixed;top:54px;left:6px;z-index:12}#desk34{padding:12px}#desk34 section{gap:4px}}
+@media(max-height:550px) and (min-width:570px){#desk34{width:86vw;padding:9px 18px}#desk34 header b{font-size:24px}#desk34 p,#desk34 section{margin:5px 0}#desk34 section{width:50%}#desk34 dl{position:absolute;right:2%;top:18%;width:43%;font-size:13px}#desk34 #resume34{margin-top:5px;min-height:33px}#desk34 footer{font-size:12px}}

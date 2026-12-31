@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>肉鸽地牢 · 午夜裁决 | Muse × GPT v33</title><link rel="preload" href="night.png" as="image">
+<title>肉鸽地牢 · 午夜裁决 | Muse × GPT v34 · 带薪复印</title><link rel="preload" href="night.png" as="image">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; }
@@ -2136,6 +2136,7 @@
 /* night.css follows the original styles */
 </style>
 <link rel="stylesheet" href="night.css">
+<link rel="stylesheet" href="carbon34.css">
 </head>
 <body class="overlay-open">
 <div id="prismflash" aria-hidden="true"></div>
@@ -2182,7 +2183,7 @@
 
     <div class="overlay open" id="menu">
       <button class="hbtn" id="menulayoutbtn" type="button">按键布局</button>
-<div class="cover32"><div class="imprint">MUSE　×　GPT　 /　 V.33</div><h1>肉鸽地牢</h1><div class="season">午夜裁决</div><div class="note33">本司实行双休，休克和休想。</div><div id="metaline"></div></div>
+<div class="cover32"><div class="imprint">MUSE　×　GPT　 /　 V.34</div><h1>肉鸽地牢</h1><div class="season">午夜裁决</div><div class="note33">带薪复印 · 连走路都算出招</div><div id="metaline"></div></div>
       <div id="homebtns">
         <button id="startbtn" type="button">进入地牢</button>
 <button id="duel32" type="button">首领试炼</button>
@@ -2429,7 +2430,7 @@
   </div>
 </div>
 
-<script src="weapons.js"></script><script src="monsters.js"></script><script src="boss.js"></script><script src="night.js"></script><script src="hero33.js"></script><script src="chain33.js"></script><script src="edition33.js"></script><script>
+<script src="weapons.js"></script><script src="monsters.js"></script><script src="boss.js"></script><script src="night.js"></script><script src="hero33.js"></script><script src="chain33.js"></script><script src="edition33.js"></script><script src="carbon34.js"></script><script>
 "use strict";
 /* ================= 基础 ================= */
 var canvas = document.getElementById("game");
@@ -5344,7 +5345,7 @@ function detailFor(key) {
       grind: ["卷王叠层", "当前 " + grindStacks + "/20",
         "击杀叠攻速，每层 +1.5%（上限 +30%）；停手会慢慢掉层。"],
       link: ["资源联动（实时）", linkText(),
-        "精力≥90% 满格增伤、溢出回充转护盾；精力≤35% 低电量暴击/移速；精力透支强攻但掉血减速；" +
+        "精力≥90% 满格增伤、命中后 2.5 秒内溢出高效转护盾；精力≤35% 低电量暴击/移速；精力透支强攻但掉血减速；" +
         "持有金币增伤、花钱触发消费爆发；满血增伤、残血移速+回充；击杀回精力、借场景机关杀怪有赏金。" +
         "当前：精力 " + Math.floor(energy) + " · 护盾 " + Math.floor(shield) + "/" + shieldMax() +
         " · 金币 " + gold + " · 生命 " + Math.ceil(player.hp) + "/" + player.maxhp +
@@ -6158,7 +6159,7 @@ function spawnInterval() {
   /* v31 修根源 bug：旧版 room>=5 一律用 Boss 波间隔 3.8s，无尽非 Boss 波也中招→场上没怪。
      改按 5 波一轮的位置取基础间隔，无尽再指数缩短（19波峰值约 0.16s 一批） */
   var cyc = ((room - 1) % 5) + 1;
-  var base = theme.id === "boss" ? 2.4 : [1.35, 1.05, 0.88, 0.72, 0.72][cyc - 1];
+  var base = theme.id === "boss" ? 2.4 : [.82, .78, .74, .68, .68][cyc - 1];
   if (theme.id === "elite") base *= 1.1;
   if (theme.id === "ice") base *= 1.06;
   if (endless) base *= Math.max(0.26, Math.pow(0.905, endlessLevel()));
@@ -6461,7 +6462,7 @@ function updateMapProps(dt) {
   });
 }
 function enterRoom(r, themeId) {
-  chain33.reset();clearQuip33();hitFlash=fxFlash=trauma=hitstopUntil=0;
+  chain33.reset();carbon34.reset();clearQuip33();hitFlash=fxFlash=trauma=hitstopUntil=0;
   document.body.classList.remove("settling");
   room = r;
   theme = THEMES[themeId] || THEMES.entrance;
@@ -6518,15 +6519,20 @@ function enterRoom(r, themeId) {
   if(theme.id!=="shop" && theme.id!=="boss") queuePortal(mobIds32[(room-1)%3]);
   if (theme.id === "boss") { queuePortal("boss"); queuePortal("chaser"); queuePortal("chaser"); if (endless) queuePortal("shooter"); }
   else if (theme.id !== "shop") {
-    var openN = endless ? Math.min(12, 5 + Math.floor(endlessLevel() / 2)) : 2; /* v31 无尽开场就压上来 */
-    for (var oi2 = 0; oi2 < openN; oi2++) queuePortal(oi2 % 3 === 2 ? "shooter" : "chaser");
+    var openN = endless ? Math.min(12, 5 + Math.floor(endlessLevel() / 2)) : (room===1 ? 5 : 4); /* v31 无尽开场就压上来 */
+    for (var oi2 = 0; oi2 < openN; oi2++) {
+      var kind34=oi2%3===2?"shooter":"chaser";
+      var a34=oi2*1.257+.16, x34=player.x+300*Math.cos(a34), y34=player.y+224*Math.sin(a34);
+      if(room===1 && !endless && !pointInObstacle(x34,y34,29) && hasLineOfSight(player.x,player.y,x34,y34)) queuePortalAt(kind34,x34,y34,false);
+      else queuePortal(kind34);
+    }
   }
   showOverlay(null);
   playSceneAnim("intro", "第 " + r + " 波 · " + theme.name); /* 每波开局换一种揭幕动画 */
 
   renderBuild();
   saveGame("playing"); /* v29 进波自动存档 */
-  setObjective("");if(r===1)showTutorial(matchMedia("(pointer:coarse)").matches?"左手移动，右手攻击。点三枚章换序。":"WASD 移动，按住空格攻击。点三枚章换序。",3400);
+  setObjective("");if(r===1)showTutorial(matchMedia("(pointer:coarse)").matches?"左移右攻 · 点复印改招，抄送清弹":"WASD 移动 · 按住空格攻击 · Q 改招 · E 抄送",3400);
   $("bossbar").style.display = theme.id === "boss" ? "block" : "none";
   lastHud = ""; updateHUD();
   if (theme.id === "shop") openShopRoom();
@@ -7637,7 +7643,7 @@ function resolveHit(en, p, dmg, opts) {
   }
   /* 攻击链：文字弹（弹幕/键盘）不触发，主/副武器与环绕刃触发；
      目标被这一发打死也结算——标记贴在尸体上，弹射/引信照样收割邻居 */
-  if (!opts.isText && !opts.noChain && !(p && p.noChain)) {chain33.hit(en,dmg);resolveChain(en, dmg);}
+  if (!opts.isText && !opts.noChain && !(p && p.noChain)) {chain33.hit(en,dmg);carbon34.strike(en);resolveChain(en, dmg);}
 }
 /* 环绕刃命中（主/副共用）：暴击/404/元素/爆炸/分裂/弹跳全部吃全局强化 */
 function orbitBladeHit(e, baseDmg, particleColor) {
@@ -7705,6 +7711,7 @@ function hurtPlayer(dmg, fromX, fromY, source) {
   if (S && S.thorns > 0) dmg *= Math.pow(0.92, S.thorns);
   dmg = Math.max(1, Math.round(dmg));
   lastHitSource = source || lastHitSource || "未知伤害"; lastHitDmg = dmg;
+  if(carbon34.defend()){player.invuln=.45;return;}
   if (shield > 0) { /* v27 溢出护盾先挡 */
     var absorbed = Math.min(shield, dmg);
     shield -= absorbed; dmg -= absorbed;
@@ -8231,7 +8238,7 @@ function orbitBladePos(angle, radius) {
   return pos;
 }
 function update(dt) {
-  if(winTimer<=0){tick32(dt);chain33.tick(dt)}
+  if(winTimer<=0){tick32(dt);chain33.tick(dt);carbon34.tick(dt)}
   playTime += dt;
   /* 波次倒计时：到时剩余怪消散、本波结束（Boss 波超时算甲方跑了） */
   if (theme.id !== "shop" && winTimer <= 0) {
@@ -8266,7 +8273,7 @@ function update(dt) {
         spawnTimer = 0.5; /* 喘息清场：尾段不再进新怪，打完手头这批收工 */
       } else if (enemies.length + portals.length < aliveCap()) {
         var batch = spawnBatch();
-        for (var bi2 = 0; bi2 < batch; bi2++) queuePortal(pickSpawnType());
+        for (var bi2 = 0; bi2 < batch; bi2++) carbon34.wavePortal(pickSpawnType());
         spawnTimer = spawnInterval();
       } else {
         spawnTimer = 0.35; /* 满屏先等你清，杀得快刷得才跟得上 */
@@ -8375,7 +8382,7 @@ function update(dt) {
   if (player.x < 34 || player.x > WORLD_W - 34) player.vx = 0;
   if (player.y < 34 || player.y > WORLD_H - 34) player.vy = 0;
   player.x = clamp(player.x, 34, WORLD_W - 34); player.y = clamp(player.y, 34, WORLD_H - 34);
-  pushOutOfObstacles(player);
+  pushOutOfObstacles(player);carbon34.move(dt);
   /* 任务进度：健身卡计移动距离，熬夜冠军计残血存活；构筑栏每 0.5 秒刷新一次 */
   if (quests.qgym && !quests.qgym.done) addQuestProgress("qgym", Math.hypot(player.vx, player.vy) * dt);
   if (quests.qnight && !quests.qnight.done && player.hp > 0 && player.hp < player.maxhp * 0.3) addQuestProgress("qnight", dt);
@@ -8490,7 +8497,7 @@ function update(dt) {
       var excess = energy + gain - wsNow.manaMax;
       var rate = (0.35 + 0.30 * (S ? S.overflow : 0)) * Math.pow(2, lawN("tiaoxiu")) *
         (hasCurio("powerbank") ? 1.5 : 1);
-      if (shield < shieldMax()) shield = Math.min(shieldMax(), shield + excess * rate);
+      if (shield < shieldMax()) shield = Math.min(shieldMax(), shield + excess * rate * carbon34.shieldFactor());
       energy = wsNow.manaMax;
     } else energy += gain;
   }
@@ -11470,7 +11477,7 @@ function draw(now) {
   if (S && state !== "menu") { drawLoading(now); drawHotpot(now); drawDanmakuShield(now); }
   enemies.forEach(e=>{if(e.hp>0 && newMonsters32[e.type])warnMob32(e,now)});
   drawCuts32(now);
-  if(S && state!=="menu")chain33.draw();
+  if(S && state!=="menu"){chain33.draw();carbon34.draw();}
   enemies.forEach(function (e) {
     if (e.x < vx0 - 130 || e.x > vx1 + 130 || e.y < vy0 - 130 || e.y > vy1 + 130) return; /* 离屏不画 */
     /* v28 视觉焦点：重要目标光晕（宝箱金/精英红金/Boss 红），一眼分清先打谁 */
@@ -11506,23 +11513,6 @@ function draw(now) {
     ctx.fillStyle = "#8e3324";
     inkEllipsePath(0, 0, 4.4, 4.4, 603, 0.7); ctx.fill(); inkStroke(1.7);
     ctx.restore();
-  });
-  eprojectiles.forEach(function (p) {
-    danger33(p);
-    if (p.x < vx0 - 60 || p.x > vx1 + 60 || p.y < vy0 - 60 || p.y > vy1 + 60) return;
-    if (p.kind === "invoice") {
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.atan2(p.vy, p.vx) + Math.sin(now / 90 + p.x) * 0.3);
-      ctx.fillStyle = "#f2ead2"; inkRectPath(-13, -9, 26, 18, p.x * 0.23, 1.2); ctx.fill(); inkStroke(2);
-      ctx.fillStyle = "#8e3324"; ctx.font = "12px " + HAND_FONT;
-      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("票", 0, 0);
-      ctx.restore(); return;
-    }
-    /* 敌方弹幕：暗红墨滴 */
-    ctx.fillStyle = "#d5412a";
-    inkEllipsePath(p.x, p.y, p.r, p.r * 0.92, p.x * 0.21, 1.1); ctx.fill(); inkStroke(1.7);
-    ctx.fillStyle = "rgba(244,233,203,.85)";
-    ctx.beginPath(); ctx.arc(p.x - 2, p.y - 2, p.r * 0.34, 0, 6.283); ctx.fill();
-
   });
   /* 粒子：纸屑 / 墨圈 / 墨线 / 火花 */
   particles.forEach(function (p) {
@@ -11603,6 +11593,23 @@ function draw(now) {
     ctx.fillStyle = inkifyText(f.color); ctx.fillText(f.text, f.x, f.y);
   });
   ctx.globalAlpha = 1;
+  eprojectiles.forEach(function (p) {
+    danger33(p);
+    if (p.x < vx0 - 60 || p.x > vx1 + 60 || p.y < vy0 - 60 || p.y > vy1 + 60) return;
+    if (p.kind === "invoice") {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.atan2(p.vy, p.vx) + Math.sin(now / 90 + p.x) * 0.3);
+      ctx.fillStyle = "#f2ead2"; inkRectPath(-13, -9, 26, 18, p.x * 0.23, 1.2); ctx.fill(); inkStroke(2);
+      ctx.fillStyle = "#8e3324"; ctx.font = "12px " + HAND_FONT;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("票", 0, 0);
+      ctx.restore(); return;
+    }
+    /* 敌方弹幕：暗红墨滴 */
+    ctx.fillStyle = "#d5412a";
+    inkEllipsePath(p.x, p.y, p.r, p.r * 0.92, p.x * 0.21, 1.1); ctx.fill(); inkStroke(1.7);
+    ctx.fillStyle = "rgba(244,233,203,.85)";
+    ctx.beginPath(); ctx.arc(p.x - 2, p.y - 2, p.r * 0.34, 0, 6.283); ctx.fill();
+
+  });
   if(S && state!=="menu")drawHero33(now);
   ctx.restore();
 
@@ -13588,7 +13595,7 @@ $("lockbtn").addEventListener("click", function () {
   beep(700, 0.1, "triangle", 0.05, 220);
   floater(player.x, player.y - 48, "索敌模式：" + LOCK_MODES[lockMode], "#ffd98a", 16);
 });
-setup32();setup33();
+setup32();setup33();carbon34.setup();
 S = freshStats();
 theme = THEMES.entrance;
 obstacles = OBSTACLE_TEMPLATES.entrance.map(function (p) { return { fx: p[0], fy: p[1], fw: p[2], fh: p[3] }; });

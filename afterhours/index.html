@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>肉鸽地牢 · 午夜裁决 | Muse × GPT v35 · 拒绝打卡</title><link rel="preload" href="night.png" as="image">
+<title>肉鸽地牢 · 午夜裁决 | Muse × GPT v36 · 恶意收购</title><link rel="preload" href="night.png" as="image">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; }
@@ -2136,7 +2136,7 @@
 /* night.css follows the original styles */
 </style>
 <link rel="stylesheet" href="night.css">
-<link rel="stylesheet" href="carbon34.css?v=35">
+<link rel="stylesheet" href="carbon34.css?v=36">
 </head>
 <body class="overlay-open">
 <div id="prismflash" aria-hidden="true"></div>
@@ -2183,7 +2183,7 @@
 
     <div class="overlay open" id="menu">
       <button class="hbtn" id="menulayoutbtn" type="button">按键布局</button>
-<div class="cover32"><div class="imprint">MUSE　×　GPT　 /　 V.35</div><h1>肉鸽地牢</h1><div class="season">午夜裁决</div><div class="note33">拒绝打卡 · 松开攻击，签退反杀</div><div id="metaline"></div></div>
+<div class="cover32"><div class="imprint">MUSE　×　GPT　 /　 V.36</div><h1>肉鸽地牢</h1><div class="season">午夜裁决</div><div class="note33">恶意收购 · 把公司变成你的武器</div><div id="metaline"></div></div>
       <div id="homebtns">
         <button id="startbtn" type="button">进入地牢</button>
 <button id="duel32" type="button">首领试炼</button>
@@ -2430,7 +2430,7 @@
   </div>
 </div>
 
-<script src="weapons.js"></script><script src="monsters.js"></script><script src="boss.js"></script><script src="night.js"></script><script src="hero33.js"></script><script src="chain33.js"></script><script src="edition33.js"></script><script src="carbon34.js?v=35"></script><script>
+<script src="weapons.js"></script><script src="monsters.js"></script><script src="boss.js"></script><script src="night.js"></script><script src="hero33.js"></script><script src="chain33.js"></script><script src="edition33.js"></script><script src="relay36.js?v=36"></script><script src="carbon34.js?v=36"></script><script>
 "use strict";
 /* ================= 基础 ================= */
 var canvas = document.getElementById("game");
@@ -5934,6 +5934,7 @@ function renderLaw() {
   var t = THEMES[themeId] || THEMES.entrance;
   $("lawtitle").textContent="第 "+next+" 波 · "+t.name;
   $("lawsub").textContent="选一条法则"+(pendingEvent?"　 /　"+pendingEvent.name:"")+(pendingTrait?"　 /　"+pendingTrait.name:"");
+  if(next===1&&!drill32)$("lawsub").textContent="挑个部门随法则入职 · 四次命中打首招 · 默认三次命中松手打整套";
   var wrap = $("lawcards"); wrap.innerHTML = "";
   wrap.classList.toggle("law4", lawCtx.picks.length > 3);
   var lawRecoIdx = -1, lawRecoWhy = "";
@@ -5958,8 +5959,10 @@ function renderLaw() {
     btn.type = "button"; btn.className = "card law" + (li === lawRecoIdx ? " recommended" : "");
     btn.innerHTML='<div class="icon">'+l.icon+'</div><h3>'+l.name+'</h3><p class="trans">＋ '+l.gain+'</p><p class="cost">－ '+l.cost+'</p>'+(completesClause?'<span class="tag">可联动</span>':'');
     btn.title=l.desc;btn.querySelector("h3").insertAdjacentHTML("afterend",'<p class="lawjoke33">'+(lawJokes33[l.id]||l.desc.split(/[。；，：]/)[0])+'</p>');
+    if(next===1)carbon34.relay.offer(btn,1,li,"law");
     btn.addEventListener("click", function () {
       if (state !== "law" || inputLocked()) return;
+      if(next===1)carbon34.relay.take(btn,1);
       flyCardToBuild(btn, l.icon, l.name);
       laws.push(l.id);
       refreshClauses(true);
@@ -7712,7 +7715,7 @@ function hurtPlayer(dmg, fromX, fromY, source) {
   dmg = Math.max(1, Math.round(dmg));
   lastHitSource = source || lastHitSource || "未知伤害"; lastHitDmg = dmg;
   if(source!=="考勤复查"&&carbon34.defend()){player.invuln=.45;return;}
-  if (shield > 0 && source !== "考勤复查") { /* 考勤只验脚下位置，主动夺章的护卫仍可抵挡 */
+  if (shield > 0 && source !== "考勤复查" && source !== "裁员红线") { /* 考勤只验脚下位置，主动夺章的护卫仍可抵挡 */
     var absorbed = Math.min(shield, dmg);
     shield -= absorbed; dmg -= absorbed;
     floater(player.x, player.y - 40, "护盾挡下 " + Math.round(absorbed) + (dmg > 0 ? "，还剩 " + dmg : "，毫发无伤！"), "#a8dcea", 15);
@@ -10502,7 +10505,7 @@ function proceedNext() {
       return id;
     }
     /* 稳健：残血/有钱去商店补给，否则去能借机制打怪的图（雷柱/冰柱） */
-    var safeId = (hpFrac < 0.55 || gold >= 90) && theme.id !== "shop" ? "shop" : pickFrom(["thunder", "ice", "shop"]);
+    var safeId = !endless && S.shopVisit36 ? pickFrom(["thunder", "ice"]) : (hpFrac < 0.55 || gold >= 90) && theme.id !== "shop" ? "shop" : pickFrom(["thunder", "ice", "shop"]);
     if (used.indexOf(safeId) < 0) used.push(safeId);
     var riskId = pickFrom(["elite", "lava"]);
     var eventId = pickFrom(["poison", "thunder", "lava", "ice"]);
@@ -10526,15 +10529,18 @@ function proceedNext() {
   });
   $("routesub").textContent="第 "+next+" 波 · "+((next+1)%5===0?"下站甲方，出发前可补给。":"走哪条，报销单上都写出差。");
   var wrap = $("routecards"); wrap.innerHTML = "";
-  opts.forEach(function (o) {
+  if(next<=4)$("routesub").textContent="选路收编部门 · 高危插到队首，其余接在末尾";
+  opts.forEach(function (o,ri) {
     var t = THEMES[o.themeId];
     var btn = document.createElement("button");
     btn.type = "button"; btn.className = "card theme-" + o.themeId + " route-" + o.kind;
-    routeCard33(btn,o,t);
+    routeCard33(btn,o,t);carbon34.relay.offer(btn,next,ri,o.kind);
     btn.addEventListener("click", function () {
       if (state !== "route" || inputLocked()) return;
       flyCardToBuild(btn, t.icon, o.label + "·" + t.name);
       beep(o.kind === "risk" ? 420 : 700, 0.12, "triangle", 0.06, o.kind === "risk" ? -80 : 200);
+      carbon34.relay.take(btn,next,o.kind==="risk");
+      if(o.themeId==="shop")S.shopVisit36=true;
       routeBonusGold = o.bonus || 0;
       routeEventId = o.event || null;
       openLaw(next, o.themeId);
@@ -10867,7 +10873,7 @@ function endRun(won, reason) {
   if(drill32){$("endlessbtn").style.display="none";$("endtitle").textContent=won?"试炼成功":"试炼失败";$("endsub").textContent="首领试炼 · 不影响主线存档";}
   /* 结算构筑：与构筑全览同一套分组，模块逐件列、每件可点开看效果，完整滚动展示 */
   $("endbuild").innerHTML = buildGroupsHtml(collectBuildItems());
-  summary33(won,reason);showOverlay("endscreen");
+  summary33(won,reason);if(S.relay36?.length)$("endbuildname").textContent=carbon34.relay.build();showOverlay("endscreen");
   playSceneAnim("end", won ? "通关" : "倒下了");
   beep(won ? 880 : 220, 0.4, "triangle", 0.07, won ? 440 : -140);
 }

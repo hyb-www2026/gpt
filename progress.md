@@ -13,3 +13,6 @@ Chrome 键鼠实测切招、记录到存档与抄送。隔离场景覆盖五武�
 
 ## 午夜裁决 v35 · 拒绝打卡
 仅更新 afterhours。引入主动起手、主招和收招联动，跑出考勤区反击追兵并在首领战退回弹幕。回旋刃松手命中计入起手。普通难度战斗模拟和测试边界见 afterhours/README.md。旧档沿用 v29 数据，S.carbon35 与旧配置独立。真机触控、真人平衡和无尽模式尚未验证。
+
+## 午夜裁决 v36 · 恶意收购
+新增 afterhours/relay36.js，接入开局法则、路线与战斗，S.relay36 保存部门顺序，选路预览金色特殊组合。风险房间与首领增加裁员线。控制测试发现双商店可绕过一半普通战斗，主线已限制一次。样本与局限见 afterhours/README.md。测试工具留在 D 盘 campus-check 的 duos36.cjs、play36.cjs、compare36.cjs、challenge36.cjs。后续应测触屏、四段极端组合及真人难度。

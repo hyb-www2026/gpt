@@ -24,3 +24,13 @@ body.overlay-open :is(#press34,#mail34){visibility:hidden}
 @media(max-width:850px){#app #hud #hpbar,#app #hud #energybar{width:6vw!important;min-width:0}#app #hud #hpwrap>span,#app #hud #energywrap>span,#app #hud #energytext,#app #hud #wavelabel{display:none!important}}
 @media(max-width:650px){#app #hud #press34{position:fixed;top:54px;left:6px;z-index:12}#desk34{padding:12px}#desk34 section{gap:4px}}
 @media(max-height:550px) and (min-width:570px){#desk34{width:86vw;padding:9px 18px}#desk34 header b{font-size:24px}#desk34 p,#desk34 section{margin:5px 0}#desk34 section{width:50%}#desk34 dl{position:absolute;right:2%;top:18%;width:43%;font-size:13px}#desk34 #resume34{margin-top:5px;min-height:33px}#desk34 footer{font-size:12px}}
+
+#app :is(#lawcards,#routecards) .gift36{display:block;color:#173b33;background:#d1dbc4;padding:5px 7px;border:1px solid #718a72;border-left:4px solid #2e5e4d;margin:6px 0;font:600 14px/1.35 "Microsoft YaHei",sans-serif;text-align:left}
+#app .gift36 b{display:block;font:800 17px/1.35 KaiTi,serif;color:#155646}
+#app .route-risk .gift36 b{color:#943b26}
+#desk34 .page36{background:#d6dfcd;border-left:3px solid #286255;padding:6px 10px;color:#213d33;font:13px/1.55 "Microsoft YaHei",sans-serif}
+@media(max-height:570px),(max-width:750px){#app :is(#lawcards,#routecards) .gift36{font-size:11px;line-height:1.15;padding:2px;margin:2px 0}#app .gift36 b{font-size:13px}}
+
+#app :is(#lawcards,#routecards) .gift36{max-height:none!important;height:auto!important;overflow:visible!important;-webkit-line-clamp:unset!important;white-space:normal!important}
+#app #routecards [data-duo] .gift36{color:#633715;background:#ffe19d;border-color:#97601f}
+#app #routecards [data-duo] .gift36 b{color:#803516}

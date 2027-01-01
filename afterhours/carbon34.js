@@ -1,4 +1,4 @@
-/* 午夜裁决 v35 · 拒绝打卡。复写伤害只走 damageEnemy，不能给自己再充能。 */
+/* 午夜裁决 v36 · 恶意收购。复写伤害只走 damageEnemy，不能给自己再充能。 */
 var carbon34=(()=>{
  "use strict";
  const ink="#221c1a", mint="#70f0d1", paper="#fff2c6", gold="#ffbf57";
@@ -9,7 +9,9 @@ var carbon34=(()=>{
  const live=e=>e&&e.hp>0&&!(e.phaseInvulnT>0)&&!(e.spawnT>.2);
  const on=()=>state==="playing"&&winTimer<=0&&!!form;
  const origin=a=>({x:a.x,y:a.y});
+ const relay=makeRelay36({origin,live,nearest,los,len,show,area,visibleEnd,lineDamage,pos,hurt,print,word});
  function reset(){
+  relay.reset();
   hit=walk=guard=gate=clock=0;lastHit=-100;mail=null;anchor=null;batch=false;
   queue=[];effects=[];orbs=[];trail=[];work=2.7;credit=0;oldKey="";
   stats={trigger:[0,0,0],printed:[0,0,0],blocked:0,redirected:0,orders:0,intercepts:0,misses:0,volleys:0};reset35();
@@ -143,6 +145,7 @@ var carbon34=(()=>{
   stats.trigger[row]++;stats.styles[row]++;comboCD=.64;
   const to=live(target)&&los(where,target)?target:nearest(where,590);
   const mark=to?origin(to):origin(where);
+  relay.proc(where,to);
   if(trail.length===3)trail.shift();trail.push({p:where,k});
   credit=Math.min(6,credit+1);
   if(!batch&&credit===6){batch=true;beep(1180,.2,"triangle",.053,230)}
@@ -154,7 +157,7 @@ var carbon34=(()=>{
  }
  function strike(e){
   if(!on()||gate>0)return;
-  lastHit=clock;
+  relay.strike(e);lastHit=clock;
   if(cfg()[0]!==0||comboCD>0||hit>=3)return;
   gate=.025;
   if(++hit===3)beep(880,.11,"triangle",.05,285)
@@ -296,7 +299,7 @@ var carbon34=(()=>{
      show("stamp",p,.35,{word:"驳"});clean(p,audit.r)
     }
     beep(617,.19,"triangle",.045,402);
-    if(player.hp>0)healPlayer(7);
+    if(player.hp>0)healPlayer(difficulty==="easy"?7:4);
     if(trail.length&&credit<6)credit++;
     if(bossRef&&live(bossRef))bossRef.weakT=Math.max(1.4,bossRef.weakT||0)
    }
@@ -307,7 +310,7 @@ var carbon34=(()=>{
    sample=.21;recent.push(origin(player));if(recent.length>25)recent.shift()
   }
   until-=dt;
-  if(until>0||waveTimeLeft<2.5||bossRef?.phaseInvulnT>0)return;
+  if(until>0||relay.warning()||waveTimeLeft<2.5||bossRef?.phaseInvulnT>0)return;
   const points=[];
   for(const a of recent.slice().reverse())if(points.every(p=>len(p,a)>70))points.push(a);
   if(!points.length)return;
@@ -392,7 +395,7 @@ var carbon34=(()=>{
   const old=queue;queue=[];
   for(const f of old){if(!on())break;if((f.t-=dt)<=0)f.fn();else queue.push(f)}
   if(!on())return;
-  orbit(dt);office(dt);closeCase(dt);review(dt);
+  relay.tick(dt,audit);orbit(dt);office(dt);closeCase(dt);review(dt);
   refresh()
  }
  function danger(){
@@ -433,7 +436,7 @@ var carbon34=(()=>{
  }
  function front(){
   if(!on()||theme.id==="shop")return;
-  const c=ctx;c.save();
+  const c=ctx;c.save();relay.paint(c);
   if(cfg()[0]===2&&live(ticket)){
    const y=ticket.y-ticket.r-33+4*Math.sin(7*clock);
    word(c,{x:ticket.x,y},len(player,ticket)<=ticket.r+74?"点按夺章":"◆ 夺",gold)
@@ -461,7 +464,7 @@ var carbon34=(()=>{
   c.restore()
  }
  function refresh(){
-  const hint=audit?(theme.id==="boss"?"离开斜纹区 · 退回弹幕  ":"离开斜纹区 · 反盖追兵  ")+audit.t.toFixed(1):mail?"截住金色加急单 · 靠近或出招":"";
+  const hint=relay.warning()||(audit?(theme.id==="boss"?"离开斜纹区 · 退回弹幕  ":"离开斜纹区 · 反盖追兵  ")+audit.t.toFixed(1):mail?"截住金色加急单 · 靠近或出招":"");
   const key=credit+":"+cfg().join("")+":"+hint;
   if(key===oldKey)return;
   oldKey=key;
@@ -480,6 +483,7 @@ var carbon34=(()=>{
    c.beginPath();c.arc(x,y,r,-Math.PI/2,-Math.PI/2+6.283*frac);edge(col,w)
   }
   c.save();c.lineJoin="round";c.lineCap="round";
+  relay.draw(c);
   if(credit===6){
    c.save();c.globalAlpha=.73;
    for(let i=0;i<trail.length;i++){
@@ -567,12 +571,12 @@ var carbon34=(()=>{
   function open(){
    if(!on()||layoutEditing||buildPanelOpen||detailOpen||rebindWaiting)return;
    resetInputState();state="paused";
-   box.innerHTML='<header><small>行政部　/　工单 035</small><b id="name34">拒绝打卡</b></header>'+
+   box.innerHTML='<header><small>行政部　/　工单 036</small><b id="name34">恶意收购</b></header>'+
     '<p>选一种起手，接一招，再选怎么收尾。</p>'+
     heads.map((label,r)=>'<section><strong>'+label+'</strong>'+
     rows[r].map(([name],k)=>'<button data-row="'+r+'" data-k="'+k+'">'+name+'</button>').join("")+'</section>').join("")+
     '<dl id="preview35"></dl>'+
-    '<footer>考勤穿透普通护盾。跑出斜纹区，沿来路反击并回血。攒满 6 格，按 E 清弹、撕单、重放三招。</footer><button id="resume34">Q　继续上班</button>';
+    relay.notes()+'<footer>考勤穿透普通护盾。跑出斜纹区，沿来路反击并回血。攒满 6 格，按 E 清弹、撕单、重放三招。</footer><button id="resume34">Q　继续上班</button>';
    update();box.showModal();$("resume34").focus({preventScroll:true})
   }
   function close(){
@@ -600,5 +604,5 @@ var carbon34=(()=>{
    if(!e.repeat)(k==="q"?open:release)()
   },true)
  }
- return {shieldFactor:()=>clock-lastHit<=2.5 ? .24 : .04,danger,front,setup,reset,move,tick,draw,strike,defend,release,wavePortal,status:()=>({...stats,hit,walk,credit,guard,mail:!!mail,modes:cfg().slice(),audit:audit&&{points:audit.points,r:audit.r,t:audit.t},ticket:ticket?.id,finish:stats.finish})}
+ return {relay,shieldFactor:()=>clock-lastHit<=2.5 ? .24 : .04,danger,front,setup,reset,move,tick,draw,strike,defend,release,wavePortal,status:()=>({...stats,hit,walk,credit,guard,mail:!!mail,modes:cfg().slice(),audit:audit&&{points:audit.points,r:audit.r,t:audit.t},ticket:ticket?.id,finish:stats.finish})}
 })();
